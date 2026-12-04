@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import CatalogSearch from "./CatalogSearch";
@@ -27,7 +28,16 @@ export default function Navbar({
 
         {showSearch && (
           <div className="flex-1 max-w-md mx-2 sm:mx-6">
-            <CatalogSearch initialQuery={initialQuery} />
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className="h-9 w-full rounded-full border border-zinc-200 bg-zinc-50/80"
+                />
+              }
+            >
+              <CatalogSearch initialQuery={initialQuery} />
+            </Suspense>
           </div>
         )}
 

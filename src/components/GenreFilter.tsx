@@ -8,10 +8,11 @@ interface GenreFilterProps {
   selectedGenre?: string;
 }
 
-export default function GenreFilter({ tags, selectedGenre = "" }: GenreFilterProps) {
+export default function GenreFilter({ tags, selectedGenre }: GenreFilterProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const activeGenre = selectedGenre ?? searchParams.get("genre") ?? "";
   const safeTags = Array.isArray(tags) ? tags : [];
 
   const handleSelectGenre = (genreName: string) => {
@@ -30,9 +31,9 @@ export default function GenreFilter({ tags, selectedGenre = "" }: GenreFilterPro
       <button
         type="button"
         onClick={() => handleSelectGenre("")}
-        aria-pressed={!selectedGenre}
+        aria-pressed={!activeGenre}
         className={`rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
-          !selectedGenre
+          !activeGenre
             ? "bg-zinc-900 text-white shadow-xs"
             : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
         }`}
@@ -41,7 +42,7 @@ export default function GenreFilter({ tags, selectedGenre = "" }: GenreFilterPro
       </button>
 
       {safeTags.map((tag) => {
-        const isSelected = selectedGenre.toLowerCase() === tag.name.toLowerCase();
+        const isSelected = activeGenre.toLowerCase() === tag.name.toLowerCase();
         return (
           <button
             type="button"

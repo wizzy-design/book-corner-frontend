@@ -15,13 +15,22 @@ interface HomeProps {
   }>;
 }
 
-export default async function Home({ searchParams }: HomeProps) {
-  const resolvedParams = await searchParams;
+async function GenreFilterSection() {
   const tags = await getTags().catch(() => []);
+  if (!Array.isArray(tags) || tags.length === 0) {
+    return null;
+  }
+  return (
+    <div className="pt-2 pb-4">
+      <GenreFilter tags={tags} />
+    </div>
+  );
+}
 
+export default function Home({ searchParams }: HomeProps) {
   return (
     <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900">
-      <Navbar showSearch initialQuery={resolvedParams?.query} />
+      <Navbar showSearch />
 
       <Hero />
 
@@ -41,18 +50,21 @@ export default async function Home({ searchParams }: HomeProps) {
             </div>
           </div>
 
-          {Array.isArray(tags) && tags.length > 0 && (
-            <div className="pt-2 pb-4">
-              <GenreFilter tags={tags} selectedGenre={resolvedParams?.genre} />
-            </div>
-          )}
+          <Suspense
+            fallback={
+              <div aria-hidden="true" className="flex gap-2 pt-2 pb-6">
+                <div className="h-7 w-20 rounded-full bg-zinc-200/70 animate-pulse" />
+                <div className="h-7 w-20 rounded-full bg-zinc-200/70 animate-pulse" />
+                <div className="h-7 w-24 rounded-full bg-zinc-200/70 animate-pulse" />
+              </div>
+            }
+          >
+            <GenreFilterSection />
+          </Suspense>
         </div>
 
-        <Suspense
-          key={`${resolvedParams?.query || ""}-${resolvedParams?.genre || ""}-${resolvedParams?.page || "1"}`}
-          fallback={<BooksSkeleton />}
-        >
-          <Books searchParams={resolvedParams} />
+        <Suspense fallback={<BooksSkeleton />}>
+          <Books searchParams={searchParams} />
         </Suspense>
       </main>
 

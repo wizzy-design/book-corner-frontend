@@ -25,11 +25,18 @@ function FlippingBookLoader() {
 }
 
 export default function CatalogSearch({ initialQuery = "" }: CatalogSearchProps) {
-  const [searchTerm, setSearchTerm] = useState(initialQuery);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const urlQuery = searchParams.get("query") ?? initialQuery;
+  const [searchTerm, setSearchTerm] = useState(urlQuery);
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
   const [isPending, startTransition] = useTransition();
+
+  if (urlQuery !== prevUrlQuery) {
+    setPrevUrlQuery(urlQuery);
+    setSearchTerm(urlQuery);
+  }
 
   const scrollToCatalog = () => {
     const catalogEl = document.getElementById("catalog");

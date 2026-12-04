@@ -34,7 +34,7 @@ export default function BookCoverImage({
         src={validSrc}
         alt={alt}
         fill
-        priority={priority}
+        preload={priority}
         sizes={sizes}
         className={className}
         onError={() => setImageError(true)}

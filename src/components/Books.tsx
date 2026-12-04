@@ -4,18 +4,21 @@ import { getBooks } from "@/lib/api";
 import BookCard from "./BookCard";
 import { BookPlaceholderIcon } from "./Icons";
 
+interface BooksSearchParams {
+  query?: string;
+  genre?: string;
+  page?: string;
+}
+
 interface BooksProps {
-  searchParams?: {
-    query?: string;
-    genre?: string;
-    page?: string;
-  };
+  searchParams?: BooksSearchParams | Promise<BooksSearchParams>;
 }
 
 export default async function Books({ searchParams }: BooksProps) {
-  const query = searchParams?.query?.trim() || "";
-  const genre = searchParams?.genre?.trim() || "";
-  const parsedPage = Number.parseInt(searchParams?.page ?? "1", 10);
+  const resolvedParams = await searchParams;
+  const query = resolvedParams?.query?.trim() || "";
+  const genre = resolvedParams?.genre?.trim() || "";
+  const parsedPage = Number.parseInt(resolvedParams?.page ?? "1", 10);
   const currentPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
   const limit = 12;
 
