@@ -14,6 +14,8 @@ import type {
 } from "@/models/quiz";
 import type {
   Order,
+  OrderStatus,
+  OrdersApiResponse,
   SingleOrderApiResponse,
   CreateOrderPayload,
 } from "@/models/order";
@@ -165,6 +167,23 @@ export async function placeOrder(payload: CreateOrderPayload): Promise<Order> {
     body: JSON.stringify(payload),
     cache: "no-store",
   });
+  const authorizationUrl = response.data.authorization_url ?? response.authorization_url;
+  const paymentUrl = response.data.payment_url ?? response.payment_url;
+  return {
+    ...response.data,
+    ...(authorizationUrl ? { authorization_url: authorizationUrl } : {}),
+    ...(paymentUrl ? { payment_url: paymentUrl } : {}),
+  };
+}
+
+export async function verifyOrderPayment(
+  id: number | string,
+  reference?: string
+): Promise<Order> {
+  const qs = reference ? `?reference=${encodeURIComponent(reference)}` : "";
+  const response = await request<SingleOrderApiResponse>(`/orders/${id}/verify${qs}`, {
+    cache: "no-store",
+  });
   return response.data;
 }
 
@@ -289,4 +308,52 @@ export async function adminReplaceBookTags(
     },
     token
   );
+}
+
+export interface AdminGetOrdersParams {
+  page?: number;
+  limit?: number;
+  status?: OrderStatus | string;
+}
+
+export async function adminGetOrders(
+  params: AdminGetOrdersParams = {},
+  token: string
+): Promise<OrdersApiResponse> {
+  const searchParams = new URLSearchParams();
+  if (params.page) searchParams.set("page", params.page.toString());
+  if (params.limit) searchParams.set("limit", params.limit.toString());
+  if (params.status) searchParams.set("status", params.status);
+
+  const qs = searchParams.toString();
+  const path = qs ? `/admin/orders?${qs}` : "/admin/orders";
+  return request<OrdersApiResponse>(path, { cache: "no-store" }, token);
+}
+
+export async function adminGetOrderById(
+  id: number | string,
+  token: string
+): Promise<Order> {
+  const response = await request<SingleOrderApiResponse>(
+    `/admin/orders/${id}`,
+    { cache: "no-store" },
+    token
+  );
+  return response.data;
+}
+
+export async function adminUpdateOrderStatus(
+  id: number | string,
+  status: OrderStatus,
+  token: string
+): Promise<Order> {
+  const response = await request<SingleOrderApiResponse>(
+    `/admin/orders/${id}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    },
+    token
+  );
+  return response.data;
 }

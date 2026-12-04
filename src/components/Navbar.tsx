@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import CatalogSearch from "./CatalogSearch";
+import CartButton from "./CartButton";
 
 interface NavbarProps {
   showSearch?: boolean;
@@ -67,6 +68,8 @@ export default function Navbar({
               Book Quiz
             </Link>
           )}
+
+          <CartButton />
         </nav>
       </div>
     </header>

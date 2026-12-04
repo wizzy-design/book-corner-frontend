@@ -1,3 +1,10 @@
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "out_for_delivery"
+  | "delivered"
+  | "cancelled";
+
 export interface OrderItem {
   id?: number;
   order_id?: number;
@@ -14,16 +21,31 @@ export interface Order {
   email: string;
   address: string;
   note?: string;
-  status: "pending" | "processing" | "shipped" | "delivered" | "cancelled" | string;
+  status: OrderStatus;
   payment_status: "pending" | "paid" | "failed" | string;
   payment_method: "pay_on_delivery" | "paystack" | string;
   total: number;
   created_at: string;
   items: OrderItem[];
+  authorization_url?: string;
+  payment_url?: string;
+  reference?: string;
 }
 
 export interface SingleOrderApiResponse {
   data: Order;
+  authorization_url?: string;
+  payment_url?: string;
+}
+
+export interface OrdersApiResponse {
+  data: Order[];
+  meta?: {
+    total: number;
+    page: number;
+    limit: number;
+    total_pages?: number;
+  };
 }
 
 export interface CreateOrderPayload {

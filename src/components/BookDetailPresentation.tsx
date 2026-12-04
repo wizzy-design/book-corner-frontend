@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { MapPin, Truck, Sparkles, MessageCircle, Share2, Check } from "lucide-react";
+import { MapPin, Truck, Sparkles, MessageCircle, Share2, Check, ShoppingBag } from "lucide-react";
 import type { Book } from "@/models/book";
+import { useCart } from "@/context/CartContext";
 import { formatPrice, getStockStatus } from "@/utils";
 import { APP_CONSTANTS } from "@/constants";
 import BookCoverImage from "./BookCoverImage";
@@ -17,6 +18,8 @@ export default function BookDetailPresentation({ book }: BookDetailPresentationP
   const safeStock = typeof book.stock === "number" && Number.isFinite(book.stock) ? book.stock : 0;
   const [quantity, setQuantity] = useState(1);
   const [copied, setCopied] = useState(false);
+  const [addedToCart, setAddedToCart] = useState(false);
+  const { addItem, openDrawer } = useCart();
 
   const { isOutOfStock, isLowStock, detailedLabel } = getStockStatus(safeStock);
   const maxQuantity = Math.max(1, safeStock);
@@ -32,6 +35,13 @@ export default function BookDetailPresentation({ book }: BookDetailPresentationP
     } catch {
       // Clipboard API unavailable
     }
+  };
+
+  const handleAddToCart = () => {
+    addItem(book, quantity);
+    setAddedToCart(true);
+    openDrawer();
+    setTimeout(() => setAddedToCart(false), 2000);
   };
 
   const safePrice = typeof book.price === "number" && Number.isFinite(book.price) ? book.price : 0;
@@ -171,29 +181,49 @@ export default function BookDetailPresentation({ book }: BookDetailPresentationP
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col sm:flex-row gap-3">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 active:scale-95"
-              >
-                <WhatsAppIcon className="h-4 w-4 fill-current" />
-                <span>Order via WhatsApp</span>
-              </a>
-
+            <div className="mt-6 flex flex-col gap-3">
               <button
                 type="button"
-                onClick={handleShare}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50"
+                onClick={handleAddToCart}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-pink-dark px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-pink-dark/90 active:scale-[0.99]"
               >
-                {copied ? (
-                  <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                {addedToCart ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    <span>Added to Basket</span>
+                  </>
                 ) : (
-                  <Share2 className="h-4 w-4" aria-hidden="true" />
+                  <>
+                    <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                    <span>Add to Basket</span>
+                  </>
                 )}
-                <span>{copied ? "Link Copied!" : "Share"}</span>
               </button>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 active:scale-95"
+                >
+                  <WhatsAppIcon className="h-4 w-4 fill-current" />
+                  <span>Order via WhatsApp</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50"
+                >
+                  {copied ? (
+                    <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  ) : (
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>{copied ? "Link Copied!" : "Share"}</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
