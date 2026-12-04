@@ -1,26 +1,22 @@
 export default function BooksSkeleton() {
   return (
-    <section className="site-container py-12 animate-pulse">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
-        <div>
-          <div className="h-4 w-28 rounded bg-zinc-200 mb-2" />
-          <div className="h-8 w-56 rounded bg-zinc-200 mb-2" />
-          <div className="h-4 w-72 rounded bg-zinc-200" />
-        </div>
-        <div className="h-4 w-24 rounded bg-zinc-200" />
+    <section className="site-container pt-4 pb-12 animate-pulse">
+      <div className="mb-8 flex items-center justify-between border-b border-border-subtle/80 pb-4">
+        <div className="h-3.5 w-24 rounded bg-surface-muted" />
+        <div className="h-3.5 w-16 rounded bg-surface-muted" />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 gap-y-14">
         {Array.from({ length: 4 }).map((_, index) => (
           <div key={index} className="flex flex-col pt-6">
             <div className="relative aspect-[1/0.92] w-full rounded-2xl bg-brand-pink/60 flex items-center justify-center">
-              <div className="relative -top-6 h-[96%] w-[74%] rounded-md bg-zinc-200 shadow-sm" />
+              <div className="relative -top-6 h-[96%] w-[74%] rounded-md bg-stone-200/70 shadow-sm" />
             </div>
-            <div className="mt-3 h-4 w-3/4 rounded bg-zinc-200" />
-            <div className="mt-1.5 h-3 w-1/2 rounded bg-zinc-200" />
+            <div className="mt-3 h-4 w-3/4 rounded bg-surface-muted" />
+            <div className="mt-1.5 h-3 w-1/2 rounded bg-surface-muted" />
             <div className="mt-2.5 flex items-center justify-between">
-              <div className="h-4 w-16 rounded bg-zinc-200" />
-              <div className="h-3 w-12 rounded bg-zinc-200" />
+              <div className="h-4 w-16 rounded bg-surface-muted" />
+              <div className="h-3 w-12 rounded bg-surface-muted" />
             </div>
           </div>
         ))}

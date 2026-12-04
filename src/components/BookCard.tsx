@@ -33,7 +33,7 @@ export default function BookCard({ book }: BookCardProps) {
               {tags.slice(0, 2).map((t) => (
                 <span
                   key={t.id}
-                  className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-zinc-600"
+                  className="rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-semibold text-ink-secondary"
                 >
                   {t.name}
                 </span>
@@ -63,7 +63,7 @@ export default function BookCard({ book }: BookCardProps) {
                   ? "text-rose-500"
                   : isLowStock
                     ? "text-amber-600"
-                    : "text-zinc-400"
+                    : "text-ink-muted"
               }`}
             >
               {shortLabel}

@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import Hero from "@/components/Hero";
 import Books from "@/components/Books";
 import BooksSkeleton from "@/components/BooksSkeleton";
@@ -21,7 +23,7 @@ async function GenreFilterSection() {
     return null;
   }
   return (
-    <div className="pt-2 pb-4">
+    <div className="pt-4 pb-2">
       <GenreFilter tags={tags} />
     </div>
   );
@@ -29,33 +31,23 @@ async function GenreFilterSection() {
 
 export default function Home({ searchParams }: HomeProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900">
+    <div className="flex min-h-screen flex-col bg-bookshop-pattern text-ink">
       <Navbar showSearch />
 
       <Hero />
 
       <main id="catalog" className="flex-1">
-        <div className="site-container pt-12">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4">
-            <div>
-              <span className="inline-block text-xs font-semibold uppercase tracking-wider text-brand-pink-dark mb-1">
-                Curated Catalog
-              </span>
-              <h2 className="text-3xl font-bold tracking-tight text-zinc-900">
-                Available Books
-              </h2>
-              <p className="mt-1 text-sm text-zinc-500">
-                Explore our collection of handpicked titles and bestsellers.
-              </p>
-            </div>
-          </div>
+        <div className="site-container pt-10 sm:pt-14 pb-2">
+          <h2 className="text-2xl font-normal tracking-tight text-ink sm:text-3xl">
+            On the shelf
+          </h2>
 
           <Suspense
             fallback={
-              <div aria-hidden="true" className="flex gap-2 pt-2 pb-6">
-                <div className="h-7 w-20 rounded-full bg-zinc-200/70 animate-pulse" />
-                <div className="h-7 w-20 rounded-full bg-zinc-200/70 animate-pulse" />
-                <div className="h-7 w-24 rounded-full bg-zinc-200/70 animate-pulse" />
+              <div aria-hidden="true" className="flex gap-2 pt-4 pb-4">
+                <div className="h-8 w-16 rounded-full bg-surface-muted animate-pulse" />
+                <div className="h-8 w-24 rounded-full bg-surface-muted animate-pulse" />
+                <div className="h-8 w-24 rounded-full bg-surface-muted animate-pulse" />
               </div>
             }
           >
@@ -66,6 +58,26 @@ export default function Home({ searchParams }: HomeProps) {
         <Suspense fallback={<BooksSkeleton />}>
           <Books searchParams={searchParams} />
         </Suspense>
+
+        <section className="site-container pb-16 pt-6">
+          <div className="flex flex-col gap-6 rounded-2xl border border-border-subtle bg-surface-card px-6 py-8 shadow-[0_8px_28px_-14px_rgba(28,25,23,0.12)] sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-10">
+            <div className="max-w-lg">
+              <h2 className="text-2xl font-normal tracking-tight text-ink sm:text-[1.75rem]">
+                Still deciding on your next read?
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                Answer a few quick questions about your mood and we&apos;ll pull matching titles from our shelf.
+              </p>
+            </div>
+            <Link
+              href="/quiz"
+              className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-background transition hover:bg-ink/90 sm:self-auto"
+            >
+              <span>Take the reading quiz</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
       </main>
 
       <Footer />

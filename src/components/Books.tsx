@@ -48,15 +48,15 @@ export default async function Books({ searchParams }: BooksProps) {
 
   if (!result || books.length === 0) {
     return (
-      <section className="site-container py-12">
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 p-12 text-center bg-white/50">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 mb-3">
+      <section className="site-container pt-4 pb-12">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-subtle bg-surface-card/70 p-12 text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted text-ink-muted">
             <BookPlaceholderIcon className="h-6 w-6 stroke-current" />
           </div>
-          <h3 className="text-base font-semibold text-zinc-900">
+          <h3 className="text-base font-semibold text-ink">
             {!result ? "Unable to load books" : "No books found"}
           </h3>
-          <p className="mt-1 text-sm text-zinc-500 max-w-sm">
+          <p className="mt-1 max-w-sm text-sm text-ink-secondary">
             {!result
               ? "The book catalog is currently unavailable. Please check back shortly."
               : query || genre
@@ -66,9 +66,9 @@ export default async function Books({ searchParams }: BooksProps) {
           {(query || genre) && (
             <Link
               href="/#catalog"
-              className="mt-4 inline-flex items-center rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 transition"
+              className="mt-5 inline-flex items-center rounded-full bg-ink px-5 py-2 text-xs font-medium text-background transition hover:bg-ink/90"
             >
-              Reset Filters
+              Clear filters
             </Link>
           )}
         </div>
@@ -77,18 +77,37 @@ export default async function Books({ searchParams }: BooksProps) {
   }
 
   return (
-    <section className="site-container py-8">
-      <div className="flex items-center justify-between border-b border-zinc-200 pb-4 mb-6">
-        <p className="text-xs text-zinc-500">
-          Showing <span className="font-semibold text-zinc-800">{books.length}</span>{" "}
-          {books.length === 1 ? "book" : "books"} of{" "}
-          <span className="font-semibold text-zinc-800">{total}</span> total
-          {genre ? ` in ${genre}` : ""}
-          {query ? ` matching "${query}"` : ""}
+    <section className="site-container pt-4 pb-12">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle/80 pb-4 text-xs text-ink-muted">
+        <p>
+          {query || genre || totalPages > 1 ? (
+            <>
+              Showing <span className="font-medium text-ink">{books.length}</span> of{" "}
+              <span className="font-medium text-ink">{total}</span>
+              {genre ? ` in ${genre}` : ""}
+              {query ? ` for "${query}"` : ""}
+            </>
+          ) : (
+            <>
+              <span className="font-medium text-ink">{total}</span>{" "}
+              {total === 1 ? "title" : "titles"}
+            </>
+          )}
+          {(query || genre) && (
+            <Link
+              href="/#catalog"
+              className="ml-2 text-ink underline underline-offset-4 transition hover:text-brand-pink-dark"
+            >
+              Clear
+            </Link>
+          )}
         </p>
-        <span className="text-xs text-zinc-400">
-          Page {currentPage} of {totalPages}
-        </span>
+
+        {totalPages > 1 && (
+          <span>
+            Page {currentPage} of {totalPages}
+          </span>
+        )}
       </div>
 
       {/* Books Grid */}
@@ -104,20 +123,20 @@ export default async function Books({ searchParams }: BooksProps) {
           {currentPage > 1 ? (
             <Link
               href={createPageUrl(currentPage - 1)}
-              className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs font-medium text-zinc-700 shadow-xs hover:bg-zinc-50 transition"
+              className="rounded-full border border-border-subtle bg-surface-card px-4 py-2 text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink"
             >
               Previous
             </Link>
           ) : (
             <span
               aria-disabled="true"
-              className="rounded-lg border border-zinc-200 bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-400 cursor-not-allowed"
+              className="cursor-not-allowed rounded-full border border-border-subtle bg-surface-muted/60 px-4 py-2 text-xs font-medium text-ink-subtle"
             >
               Previous
             </span>
           )}
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
               const isCurrent = p === currentPage;
               return (
@@ -125,10 +144,10 @@ export default async function Books({ searchParams }: BooksProps) {
                   key={p}
                   href={createPageUrl(p)}
                   aria-current={isCurrent ? "page" : undefined}
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-semibold transition ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-medium transition ${
                     isCurrent
-                      ? "bg-zinc-900 text-white"
-                      : "border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+                      ? "border-ink bg-ink text-background"
+                      : "border-border-subtle bg-surface-card text-ink-secondary hover:border-ink/40 hover:text-ink"
                   }`}
                 >
                   {p}
@@ -140,14 +159,14 @@ export default async function Books({ searchParams }: BooksProps) {
           {currentPage < totalPages ? (
             <Link
               href={createPageUrl(currentPage + 1)}
-              className="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-xs font-medium text-zinc-700 shadow-xs hover:bg-zinc-50 transition"
+              className="rounded-full border border-border-subtle bg-surface-card px-4 py-2 text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink"
             >
               Next
             </Link>
           ) : (
             <span
               aria-disabled="true"
-              className="rounded-lg border border-zinc-200 bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-400 cursor-not-allowed"
+              className="cursor-not-allowed rounded-full border border-border-subtle bg-surface-muted/60 px-4 py-2 text-xs font-medium text-ink-subtle"
             >
               Next
             </span>

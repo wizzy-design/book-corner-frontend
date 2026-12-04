@@ -1,23 +1,24 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap");
 @import "tailwindcss";
 
 :root {
   /* Core Surfaces & Ink */
-  --background: #ffffff;
-  --foreground: #171717;
-  --surface: #fafafa;
-  --surface-card: #ffffff;
-  --surface-muted: #f4f4f5;
-  --ink: #18181b;
-  --ink-secondary: #52525b;
-  --ink-muted: #71717a;
-  --ink-subtle: #999999;
-  --border-subtle: #e4e4e7;
+  --background: #FDFCFC;
+  --foreground: #1C1917;
+  --surface: #FDFCFC;
+  --surface-card: #FFFFFF;
+  --surface-muted: #F6F1F2;
+  --ink: #1C1917;
+  --ink-secondary: #57534E;
+  --ink-muted: #78716C;
+  --ink-subtle: #8A8279;
+  --border-subtle: #EAE2E4;
 
   /* Brand Colors */
   --brand-pink: #FDECEF;
-  --brand-pink-hover: #F9E2E7;
-  --brand-pink-dark: #E05375;
-  --brand-gold: #F3BE3C;
+  --brand-pink-hover: #F8DFE4;
+  --brand-pink-dark: #C93B60;
+  --brand-gold: #C58619;
   --brand-emerald: #059669;
   --brand-emerald-soft: #ECFDF5;
   --brand-emerald-text: #047857;
@@ -60,19 +61,24 @@
   --color-book-ribbon-from: var(--book-ribbon-from);
   --color-book-ribbon-to: var(--book-ribbon-to);
 
-  --font-sans: var(--font-space-mono), monospace;
-  --font-heading: var(--font-geist-sans), sans-serif;
-  --font-mono: var(--font-space-mono), monospace;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+  --font-heading: "Newsreader", ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-space-mono), monospace;
+  font-family: var(--font-sans);
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-geist-sans), sans-serif;
+h1, h2 {
+  font-family: var(--font-serif);
 }
 
 @keyframes page-flip {
@@ -185,5 +191,21 @@ h1, h2, h3, h4, h5, h6 {
 @layer components {
   .site-container {
     @apply mx-auto w-full max-w-6xl px-6 sm:px-10 lg:px-16;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bg-bookshop-pattern {
+    background-color: var(--background);
+    background-image: url("/patterns/editorial-pattern.svg");
+    background-size: 480px 480px;
+    background-repeat: repeat;
   }
 }

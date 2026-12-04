@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Search, X } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 
 interface CatalogSearchProps {
   initialQuery?: string;
@@ -84,7 +84,7 @@ export default function CatalogSearch({ initialQuery = "" }: CatalogSearchProps)
       </label>
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
           aria-hidden="true"
         />
 
@@ -93,8 +93,8 @@ export default function CatalogSearch({ initialQuery = "" }: CatalogSearchProps)
           type="search"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search by title, author, or keyword..."
-          className="w-full rounded-full border border-zinc-200 bg-zinc-50/80 py-2 pl-10 pr-24 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-zinc-900 transition [&::-webkit-search-cancel-button]:hidden"
+          placeholder="Search title, author, or keyword..."
+          className="w-full rounded-full border border-border-subtle bg-surface-card py-2 pl-9 pr-20 text-sm text-ink placeholder:text-ink-subtle focus:border-ink/50 focus:outline-hidden focus:ring-2 focus:ring-ink/5 transition [&::-webkit-search-cancel-button]:hidden"
         />
 
         <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -102,7 +102,7 @@ export default function CatalogSearch({ initialQuery = "" }: CatalogSearchProps)
             <button
               type="button"
               onClick={handleClear}
-              className="p-1 text-zinc-400 hover:text-zinc-600 rounded-md"
+              className="rounded-full p-1.5 text-ink-muted transition hover:bg-surface-muted hover:text-ink"
               aria-label="Clear search"
               title="Clear search"
             >
@@ -112,15 +112,14 @@ export default function CatalogSearch({ initialQuery = "" }: CatalogSearchProps)
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex items-center justify-center rounded-full bg-zinc-900 px-3 py-1 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-90 active:scale-95 min-w-[70px]"
+            aria-label="Submit search"
+            title="Search"
+            className="inline-flex h-7 items-center justify-center rounded-full px-2 text-ink-secondary transition hover:bg-surface-muted hover:text-ink disabled:opacity-70 active:scale-95"
           >
             {isPending ? (
-              <>
-                <FlippingBookLoader />
-                <span>Searching</span>
-              </>
+              <FlippingBookLoader />
             ) : (
-              "Search"
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             )}
           </button>
         </div>

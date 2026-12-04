@@ -32,13 +32,13 @@ export default function GenreFilter({ tags, selectedGenre }: GenreFilterProps) {
         type="button"
         onClick={() => handleSelectGenre("")}
         aria-pressed={!activeGenre}
-        className={`rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+        className={`rounded-full border px-4 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
           !activeGenre
-            ? "bg-zinc-900 text-white shadow-xs"
-            : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+            ? "border-ink bg-ink text-background"
+            : "border-border-subtle bg-surface-card text-ink-secondary shadow-[0_1px_2px_rgba(28,25,23,0.04)] hover:border-ink/40 hover:text-ink"
         }`}
       >
-        All Books
+        All
       </button>
 
       {safeTags.map((tag) => {
@@ -49,10 +49,10 @@ export default function GenreFilter({ tags, selectedGenre }: GenreFilterProps) {
             key={tag.id}
             onClick={() => handleSelectGenre(tag.name)}
             aria-pressed={isSelected}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+            className={`rounded-full border px-4 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
               isSelected
-                ? "bg-brand-pink-dark text-white shadow-xs"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                ? "border-ink bg-ink text-background"
+                : "border-border-subtle bg-surface-card text-ink-secondary shadow-[0_1px_2px_rgba(28,25,23,0.04)] hover:border-ink/40 hover:text-ink"
             }`}
           >
             {tag.name}

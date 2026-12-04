@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" fill="none">
+  <!-- 1. Ex-Libris Open Folio -->
+  <g transform="translate(112 108) rotate(-7)">
+    <path d="M-44 -17 L-2 -17 L0 -14.5 L2 -17 L44 -17 L44 19 L2 19 L0 21 L-2 19 L-44 19 Z" fill="#F4B8C8" fill-opacity="0.15" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linejoin="miter" />
+    <path d="M-39 -21 C-23 -26, -8 -24, 0 -16.5 C8 -24, 23 -26, 39 -21 L39 14.5 C23 10.5, 8 11.5, 0 16.5 C-8 11.5, -23 10.5, -39 14.5 Z" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M-35 17 C-21 13.5, -7 14.5, 0 18.5 C7 14.5, 21 13.5, 35 17" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linecap="round" />
+    <line x1="0" y1="-16.5" x2="0" y2="18.5" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.25" stroke-linecap="round" />
+    <line x1="-29" y1="-10" x2="-9" y2="-8.5" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linecap="round" />
+    <line x1="-29" y1="-3" x2="-11" y2="-2" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linecap="round" />
+    <line x1="9" y1="-8.5" x2="29" y2="-10" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linecap="round" />
+    <line x1="11" y1="-2" x2="29" y2="-3" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linecap="round" />
+  </g>
+
+  <!-- 2. Slender Calligraphy Nib -->
+  <g transform="translate(368 128) rotate(24)">
+    <path d="M0 -34 C3.5 -22, 8 -14, 9.5 -5 L5.5 4 L-5.5 4 L-9.5 -5 C-8 -14, -3.5 -22, 0 -34 Z" fill="#F4B8C8" fill-opacity="0.15" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <line x1="0" y1="-34" x2="0" y2="-7.5" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.25" stroke-linecap="round" />
+    <circle cx="0" cy="-5" r="2" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.25" />
+    <path d="M-5.5 4 L5.5 4 L4.5 10 L-4.5 10 Z" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linejoin="miter" />
+    <path d="M-4 10 L-4 24 L4 24 L4 10" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="miter" />
+  </g>
+
+  <!-- 3. Editorial Ribbon Bookmark -->
+  <g transform="translate(132 356) rotate(8)">
+    <path d="M-11 -35 L11 -35 L11 35 L0 24 L-11 35 Z" fill="#F4B8C8" fill-opacity="0.15" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.25" stroke-linecap="square" stroke-linejoin="miter" />
+    <path d="M-6.5 -30 L6.5 -30 L6.5 26 L0 19.5 L-6.5 26 Z" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linejoin="miter" />
+    <path d="M0 -9 L3.5 -4 L0 1 L-3.5 -4 Z" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.25" stroke-linejoin="miter" />
+  </g>
+
+  <!-- 4. Slender Leaning Clothbound Spines -->
+  <g transform="translate(364 360) rotate(-10)">
+    <g transform="translate(-10 0) rotate(-3)">
+      <rect x="-7" y="-34" width="14" height="68" fill="#F4B8C8" fill-opacity="0.15" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.25" stroke-linejoin="miter" />
+      <line x1="-7" y1="-24" x2="7" y2="-24" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.05" />
+      <line x1="-7" y1="-20" x2="7" y2="-20" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" />
+      <line x1="-7" y1="22" x2="7" y2="22" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" />
+    </g>
+    <g transform="translate(10 2) rotate(5)">
+      <rect x="-6.5" y="-31" width="13" height="62" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" stroke-linejoin="miter" />
+      <line x1="-6.5" y1="-21" x2="6.5" y2="-21" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" />
+      <line x1="-6.5" y1="20" x2="6.5" y2="20" stroke="#D86C88" stroke-opacity="0.12" stroke-width="1.05" />
+      <line x1="0" y1="-10" x2="0" y2="10" stroke="#C93B60" stroke-opacity="0.16" stroke-width="1.05" />
+    </g>
+  </g>
+</svg>

@@ -1,115 +1,80 @@
 import Link from "next/link";
-import { MapPin, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-zinc-200 py-12 sm:py-16 lg:py-20">
-      {/* SVG Clip Path Definition for Open Book with Curved Page Tops */}
-      <svg className="absolute h-0 w-0 pointer-events-none" aria-hidden="true">
-        <defs>
-          <clipPath id="open-book-clip" clipPathUnits="objectBoundingBox">
-            <path d="M 0,0.13 C 0.12,0.02 0.38,0.02 0.5,0.11 C 0.62,0.02 0.88,0.02 1,0.13 L 1,0.93 C 0.88,0.98 0.62,0.98 0.5,0.91 C 0.38,0.98 0.12,0.98 0,0.93 Z" />
-          </clipPath>
-        </defs>
-      </svg>
+    <section className="border-b border-border-subtle/80 py-10 sm:py-14 lg:py-16">
+      <div className="site-container">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Editorial Copy & Actions */}
+          <div className="lg:col-span-7">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-ink-muted">
+              Jos, Nigeria · Nationwide Delivery
+            </p>
 
-      <div className="mx-auto max-w-4xl px-6 sm:px-10 lg:px-16">
-        <div className="flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-pink px-3.5 py-1 text-xs font-semibold text-brand-pink-dark ring-1 ring-inset ring-brand-pink-dark/20">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Jos, Nigeria • Nationwide Delivery</span>
-          </span>
+            <h1 className="mt-4 font-serif text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.5rem]">
+              Good books, thoughtfully{" "}
+              <em className="italic text-brand-pink-dark">chosen</em> and
+              fairly priced.
+            </h1>
 
-          <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl lg:text-6xl">
-            Affordable books &amp; accessories.
-          </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-secondary sm:text-[1.05rem]">
+              Fiction, non-fiction, and everyday reading essentials — shipped
+              from our shelf in Jos to doorsteps across Nigeria.
+            </p>
 
-          <p className="mt-4 max-w-2xl text-base text-zinc-600 sm:text-lg">
-            Discover curated fiction, self-help, and more. Based in Jos,
-            Nigeria — delivering your next great read nationwide to your
-            doorstep.
-          </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <a
+                href="#catalog"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-background transition hover:bg-ink/90 active:scale-95"
+              >
+                <span>Browse the shelf</span>
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </a>
 
-          {/* 2 Centered CTA Buttons */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#catalog"
-              className="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-zinc-800 active:scale-95"
-            >
-              Browse Books
-            </a>
+              <Link
+                href="/quiz"
+                className="group inline-flex items-center gap-1.5 border-b border-border-subtle pb-0.5 text-sm font-medium text-ink-secondary transition hover:border-ink hover:text-ink"
+              >
+                <span>Not sure what to read? Take the quiz</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
 
-            <Link
-              href="/quiz"
-              className="inline-flex items-center gap-2 rounded-xl bg-brand-pink px-6 py-3 text-sm font-semibold text-brand-pink-dark ring-1 ring-inset ring-brand-pink-dark/25 shadow-xs transition-all hover:bg-brand-pink-hover active:scale-95"
-            >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              <span>Reading Quiz</span>
-            </Link>
+            <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border-subtle/80 pt-6 text-xs text-ink-muted">
+              <span>Pickup in Rock Haven, Jos</span>
+              <span aria-hidden="true">·</span>
+              <span>Nationwide delivery</span>
+              <span aria-hidden="true">·</span>
+              <span>Easy WhatsApp ordering</span>
+            </div>
           </div>
 
-          {/* Centered Open Book Frame */}
-          <div className="relative mt-12 flex w-full justify-center">
-            <div className="pointer-events-none absolute -inset-6 mx-auto max-w-[500px] rounded-3xl bg-brand-pink/70 blur-3xl opacity-70" aria-hidden="true" />
-
-            <div className="relative w-full max-w-[460px] drop-shadow-[-8px_20px_25px_rgba(0,0,0,0.18)] drop-shadow-[0_8px_16px_rgba(224,83,117,0.16)] [transform:perspective(1200px)_rotateX(4deg)_rotateZ(-2.5deg)] hover:[transform:perspective(1200px)_rotateX(0deg)_rotateZ(0deg)] transition-transform duration-500 ease-out">
-              <div className="pointer-events-none absolute -left-1.5 inset-y-5 w-2 rounded-l-xs bg-book-page shadow-xs border-l border-book-page-border opacity-80" />
-              <div className="pointer-events-none absolute -right-1.5 inset-y-5 w-2 rounded-r-xs bg-book-page shadow-xs border-r border-book-page-border opacity-80" />
-
-              <div className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 z-25 h-1.5 w-6 rounded-t-full bg-gradient-to-r from-book-headband-edge via-book-headband-center to-book-headband-edge shadow-xs" />
-
-              <div className="pointer-events-none absolute -top-3 left-1/2 z-30 h-11 w-3.5 -translate-x-1/2 rounded-t-sm bg-gradient-to-b from-book-ribbon-from to-book-ribbon-to drop-shadow-[2px_3px_5px_rgba(0,0,0,0.25)]">
-                <div className="absolute -bottom-2 left-0 w-0 h-0 border-l-[7px] border-l-book-ribbon-to border-r-[7px] border-r-book-ribbon-to border-b-[7px] border-b-transparent" />
+          {/* Right Column: Clean Editorial Mat Frame */}
+          <div className="lg:col-span-5">
+            <div className="rounded-[28px] border border-brand-pink-dark/15 bg-brand-pink p-3 shadow-[0_14px_38px_-16px_rgba(28,25,23,0.14)] sm:p-4">
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ink/5 shadow-sm">
+                <video
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  aria-hidden="true"
+                  className="h-full w-full object-cover"
+                >
+                  <source
+                    src="https://res.cloudinary.com/dvjslohdt/video/upload/v1794380405/hero_kntoeu.mp4"
+                    type="video/mp4"
+                  />
+                </video>
               </div>
 
-              <div
-                className="relative aspect-[16/11] w-full bg-book-cover p-2 sm:p-2.5"
-                style={{ clipPath: "url(#open-book-clip)" }}
-              >
-                <div
-                  className="relative h-full w-full bg-book-page p-1 sm:p-1.5"
-                  style={{ clipPath: "url(#open-book-clip)" }}
-                >
-                  <div
-                    className="relative h-full w-full overflow-hidden bg-zinc-900"
-                    style={{ clipPath: "url(#open-book-clip)" }}
-                  >
-                    <video
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      aria-hidden="true"
-                      className="h-full w-full object-cover"
-                    >
-                      <source
-                        src="https://res.cloudinary.com/dvjslohdt/video/upload/v1794380405/hero_kntoeu.mp4"
-                        type="video/mp4"
-                      />
-                    </video>
-
-                    <span className="pointer-events-none absolute top-3 left-4 z-20 text-[9px] sm:text-[10px] font-medium tracking-widest uppercase text-white/70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                      Book Corner • Vol. I
-                    </span>
-                    <span className="pointer-events-none absolute top-3 right-4 z-20 text-[9px] sm:text-[10px] font-medium tracking-widest uppercase text-white/70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                      Discover Stories
-                    </span>
-
-                    <span className="pointer-events-none absolute bottom-3 left-4 z-20 text-[9px] sm:text-[10px] font-mono text-white/60 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                      01
-                    </span>
-                    <span className="pointer-events-none absolute bottom-3 right-4 z-20 text-[9px] sm:text-[10px] font-mono text-white/60 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-                      02
-                    </span>
-
-                    <div className="pointer-events-none absolute inset-y-2.5 left-2.5 right-[51%] rounded-sm border border-white/10" />
-                    <div className="pointer-events-none absolute inset-y-2.5 left-[51%] right-2.5 rounded-sm border border-white/10" />
-
-                    <div className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-14 -translate-x-1/2 bg-gradient-to-r from-transparent via-black/20 to-transparent" />
-                    <div className="pointer-events-none absolute inset-y-0 left-[24%] z-10 w-20 -translate-x-1/2 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
-                    <div className="pointer-events-none absolute inset-y-0 left-[76%] z-10 w-20 -translate-x-1/2 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
-                  </div>
-                </div>
+              <div className="mt-3 flex items-center justify-between px-1.5 text-[11px] text-ink-muted">
+                <span>Inside the corner</span>
+                <span>Rock Haven, Jos</span>
               </div>
             </div>
           </div>
