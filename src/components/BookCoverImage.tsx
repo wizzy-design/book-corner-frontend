@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookPlaceholderIcon } from "./Icons";
 
 interface BookCoverImageProps {
@@ -28,9 +28,14 @@ export default function BookCoverImage({
   const [imageError, setImageError] = useState(false);
   const validSrc = typeof src === "string" && src.trim().length > 0 ? src : null;
 
+  useEffect(() => {
+    setImageError(false);
+  }, [src]);
+
   if (validSrc && !imageError) {
     return (
       <Image
+        key={validSrc}
         src={validSrc}
         alt={alt}
         fill

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 
 export default function Hero() {
   return (
-    <section className="border-b border-border-subtle/80 py-10 sm:py-14 lg:py-16">
+    <section className="py-10 sm:py-14 lg:py-16">
       <div className="site-container">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Editorial Copy & Actions */}
@@ -66,7 +66,7 @@ export default function Hero() {
                   className="h-full w-full object-cover"
                 >
                   <source
-                    src="https://res.cloudinary.com/dvjslohdt/video/upload/v1794380405/hero_kntoeu.mp4"
+                    src="https://res.cloudinary.com/dvjslohdt/video/upload/v1796400737/Book_corner_hero_slowed_o91zmd.mp4"
                     type="video/mp4"
                   />
                 </video>

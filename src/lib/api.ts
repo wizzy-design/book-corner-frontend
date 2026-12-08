@@ -114,20 +114,20 @@ export async function getBooks(params: GetBooksParams = {}): Promise<BooksApiRes
   const path = qs ? `/books?${qs}` : "/books";
 
   return request<BooksApiResponse>(path, {
-    next: { revalidate: 30 },
+    next: { revalidate: 30, tags: ["books"] },
   });
 }
 
 export async function getBookById(id: number | string): Promise<Book> {
   const response = await request<SingleBookApiResponse>(`/books/${id}`, {
-    next: { revalidate: 60 },
+    next: { revalidate: 60, tags: ["books", `book-${id}`] },
   });
   return response.data;
 }
 
 export async function getTags(): Promise<Tag[]> {
   const response = await request<TagsApiResponse>("/tags", {
-    next: { revalidate: 300 },
+    next: { revalidate: 300, tags: ["tags"] },
   });
   return response.data ?? [];
 }

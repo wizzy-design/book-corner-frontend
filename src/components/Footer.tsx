@@ -43,10 +43,18 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-border-subtle/70 py-5">
-        <div className="site-container">
+        <div className="site-container flex flex-wrap items-center justify-between gap-4">
           <p className="text-xs text-ink-muted">
             © 2026 Book Corner. All rights reserved.
           </p>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/admin/login"
+              className="text-[11px] text-ink-subtle transition hover:text-ink"
+            >
+              Admin
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

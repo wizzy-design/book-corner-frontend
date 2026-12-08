@@ -188,6 +188,13 @@ h1, h2 {
   animation: question-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 @layer components {
   .site-container {
     @apply mx-auto w-full max-w-6xl px-6 sm:px-10 lg:px-16;
