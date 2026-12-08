@@ -78,8 +78,16 @@ export default async function Books({ searchParams }: BooksProps) {
 
   return (
     <section className="site-container pt-4 pb-12">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle/80 pb-4 text-xs text-ink-muted">
-        <p>
+      {/* Books Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 gap-y-14">
+        {books.map((book) => (
+          <BookCard key={book.id} book={book} />
+        ))}
+      </div>
+
+      {/* Catalog Footer: Summary & Pagination */}
+      <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-border-subtle/80 pt-6 sm:flex-row">
+        <p className="text-xs text-ink-muted">
           {query || genre || totalPages > 1 ? (
             <>
               Showing <span className="font-medium text-ink">{books.length}</span> of{" "}
@@ -104,75 +112,61 @@ export default async function Books({ searchParams }: BooksProps) {
         </p>
 
         {totalPages > 1 && (
-          <span>
-            Page {currentPage} of {totalPages}
-          </span>
+          <nav aria-label="Catalog pagination" className="flex items-center gap-1.5">
+            {currentPage > 1 ? (
+              <Link
+                href={createPageUrl(currentPage - 1)}
+                className="rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink"
+              >
+                Previous
+              </Link>
+            ) : (
+              <span
+                aria-disabled="true"
+                className="cursor-not-allowed rounded-full border border-border-subtle bg-surface-muted/60 px-3.5 py-1.5 text-xs font-medium text-ink-subtle"
+              >
+                Previous
+              </span>
+            )}
+
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+                const isCurrent = p === currentPage;
+                return (
+                  <Link
+                    key={p}
+                    href={createPageUrl(p)}
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-medium transition ${
+                      isCurrent
+                        ? "border-ink bg-ink text-background"
+                        : "border-border-subtle bg-surface-card text-ink-secondary hover:border-ink/40 hover:text-ink"
+                    }`}
+                  >
+                    {p}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {currentPage < totalPages ? (
+              <Link
+                href={createPageUrl(currentPage + 1)}
+                className="rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink"
+              >
+                Next
+              </Link>
+            ) : (
+              <span
+                aria-disabled="true"
+                className="cursor-not-allowed rounded-full border border-border-subtle bg-surface-muted/60 px-3.5 py-1.5 text-xs font-medium text-ink-subtle"
+              >
+                Next
+              </span>
+            )}
+          </nav>
         )}
       </div>
-
-      {/* Books Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 gap-y-14">
-        {books.map((book) => (
-          <BookCard key={book.id} book={book} />
-        ))}
-      </div>
-
-      {/* Pagination Controls */}
-      {totalPages > 1 && (
-        <nav aria-label="Catalog pagination" className="mt-16 flex items-center justify-center gap-2">
-          {currentPage > 1 ? (
-            <Link
-              href={createPageUrl(currentPage - 1)}
-              className="rounded-full border border-border-subtle bg-surface-card px-4 py-2 text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink"
-            >
-              Previous
-            </Link>
-          ) : (
-            <span
-              aria-disabled="true"
-              className="cursor-not-allowed rounded-full border border-border-subtle bg-surface-muted/60 px-4 py-2 text-xs font-medium text-ink-subtle"
-            >
-              Previous
-            </span>
-          )}
-
-          <div className="flex items-center gap-1.5">
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
-              const isCurrent = p === currentPage;
-              return (
-                <Link
-                  key={p}
-                  href={createPageUrl(p)}
-                  aria-current={isCurrent ? "page" : undefined}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-medium transition ${
-                    isCurrent
-                      ? "border-ink bg-ink text-background"
-                      : "border-border-subtle bg-surface-card text-ink-secondary hover:border-ink/40 hover:text-ink"
-                  }`}
-                >
-                  {p}
-                </Link>
-              );
-            })}
-          </div>
-
-          {currentPage < totalPages ? (
-            <Link
-              href={createPageUrl(currentPage + 1)}
-              className="rounded-full border border-border-subtle bg-surface-card px-4 py-2 text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink"
-            >
-              Next
-            </Link>
-          ) : (
-            <span
-              aria-disabled="true"
-              className="cursor-not-allowed rounded-full border border-border-subtle bg-surface-muted/60 px-4 py-2 text-xs font-medium text-ink-subtle"
-            >
-              Next
-            </span>
-          )}
-        </nav>
-      )}
     </section>
   );
 }

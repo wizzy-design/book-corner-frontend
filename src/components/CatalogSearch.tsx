@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
-import { ArrowRight, Search, X } from "lucide-react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { Search, X } from "lucide-react";
 
 interface CatalogSearchProps {
   initialQuery?: string;
@@ -11,7 +11,7 @@ interface CatalogSearchProps {
 function FlippingBookLoader() {
   return (
     <span
-      className="relative inline-flex items-center justify-center w-3.5 h-2.5 mr-1.5"
+      className="relative inline-flex items-center justify-center w-3.5 h-2.5"
       style={{ perspective: "120px" }}
       aria-hidden="true"
     >
@@ -32,49 +32,63 @@ export default function CatalogSearch({ initialQuery = "" }: CatalogSearchProps)
   const [searchTerm, setSearchTerm] = useState(urlQuery);
   const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
   const [isPending, startTransition] = useTransition();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (urlQuery !== prevUrlQuery) {
     setPrevUrlQuery(urlQuery);
     setSearchTerm(urlQuery);
   }
 
-  const scrollToCatalog = () => {
-    const catalogEl = document.getElementById("catalog");
-    if (catalogEl) {
-      const headerOffset = 70;
-      const elementPosition = catalogEl.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  };
+  const pushQuery = (value: string) => {
+    const trimmed = value.trim();
+    if (trimmed === urlQuery) return;
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
     const params = new URLSearchParams(searchParams.toString());
-    if (searchTerm.trim()) {
-      params.set("query", searchTerm.trim());
+    if (trimmed) {
+      params.set("query", trimmed);
     } else {
       params.delete("query");
     }
     params.set("page", "1");
+
     startTransition(() => {
-      router.push(`${pathname}?${params.toString()}#catalog`, { scroll: false });
+      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     });
-    scrollToCatalog();
+  };
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
+
+  const handleChange = (value: string) => {
+    setSearchTerm(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      pushQuery(value);
+    }, 350);
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    pushQuery(searchTerm);
   };
 
   const handleClear = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
     setSearchTerm("");
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete("query");
-    params.set("page", "1");
-    startTransition(() => {
-      router.push(`${pathname}?${params.toString()}#catalog`, { scroll: false });
-    });
-    scrollToCatalog();
+    pushQuery("");
+    inputRef.current?.focus();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape" && searchTerm) {
+      e.preventDefault();
+      handleClear();
+    }
   };
 
   return (
@@ -82,46 +96,45 @@ export default function CatalogSearch({ initialQuery = "" }: CatalogSearchProps)
       <label htmlFor="catalog-search" className="sr-only">
         Search books by title, author, or keyword
       </label>
-      <div className="relative">
+      <div className="relative flex items-center">
         <Search
-          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+          className="pointer-events-none absolute left-3.5 h-4 w-4 text-ink-muted"
           aria-hidden="true"
         />
 
         <input
+          ref={inputRef}
           id="catalog-search"
           type="search"
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search title, author, or keyword..."
-          className="w-full rounded-full border border-border-subtle bg-surface-card py-2 pl-9 pr-20 text-sm text-ink placeholder:text-ink-subtle focus:border-ink/50 focus:outline-hidden focus:ring-2 focus:ring-ink/5 transition [&::-webkit-search-cancel-button]:hidden"
+          onChange={(e) => handleChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Search by title, author, or topic..."
+          className="h-10 w-full rounded-full border border-border-subtle bg-surface-card pl-10 pr-10 text-sm text-ink shadow-[0_2px_10px_-4px_rgba(28,25,23,0.08)] placeholder:text-ink-subtle transition hover:border-ink/30 focus:border-brand-pink-dark/60 focus:outline-hidden focus:ring-4 focus:ring-brand-pink/50 [&::-webkit-search-cancel-button]:hidden"
         />
 
-        <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={handleClear}
-              className="rounded-full p-1.5 text-ink-muted transition hover:bg-surface-muted hover:text-ink"
-              aria-label="Clear search"
-              title="Clear search"
+        <div className="absolute right-2.5 flex items-center">
+          {isPending ? (
+            <span
+              className="inline-flex h-6 w-6 items-center justify-center"
+              role="status"
+              aria-label="Searching"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
-          <button
-            type="submit"
-            disabled={isPending}
-            aria-label="Submit search"
-            title="Search"
-            className="inline-flex h-7 items-center justify-center rounded-full px-2 text-ink-secondary transition hover:bg-surface-muted hover:text-ink disabled:opacity-70 active:scale-95"
-          >
-            {isPending ? (
               <FlippingBookLoader />
-            ) : (
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
+            </span>
+          ) : (
+            searchTerm && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface-muted/80 text-ink-muted transition hover:bg-brand-pink hover:text-brand-pink-dark active:scale-95"
+                aria-label="Clear search"
+                title="Clear search"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )
+          )}
         </div>
       </div>
     </form>

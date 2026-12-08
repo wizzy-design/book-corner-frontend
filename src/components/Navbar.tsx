@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import CatalogSearch from "./CatalogSearch";
 import CartButton from "./CartButton";
+import { BookCornerIcon } from "./Icons";
 import StickyHeader from "./StickyHeader";
 
 interface NavbarProps {
@@ -33,11 +34,11 @@ export default function Navbar({
         <div className="flex h-15 sm:h-16 items-center justify-between gap-3 sm:gap-4">
           <Link
             href="/"
-            className="flex items-center shrink-0 transition-opacity hover:opacity-85"
+            className="group flex items-center gap-2 shrink-0 transition-opacity hover:opacity-85"
           >
-            <span className="font-serif text-[1.3rem] sm:text-[1.4rem] tracking-tight text-ink">
-              Book{" "}
-              <span className="italic text-brand-pink-dark">Corner</span>
+            <BookCornerIcon className="h-7 w-7 sm:h-8 sm:w-8 shrink-0" />
+            <span className="font-sans text-[1.25rem] sm:text-[1.35rem] font-bold leading-none tracking-[-0.03em] text-ink">
+              bookcorner
             </span>
           </Link>
 

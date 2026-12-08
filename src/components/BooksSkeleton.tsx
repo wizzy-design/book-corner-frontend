@@ -1,11 +1,6 @@
 export default function BooksSkeleton() {
   return (
     <section className="site-container pt-4 pb-12 animate-pulse">
-      <div className="mb-8 flex items-center justify-between border-b border-border-subtle/80 pb-4">
-        <div className="h-3.5 w-24 rounded bg-surface-muted" />
-        <div className="h-3.5 w-16 rounded bg-surface-muted" />
-      </div>
-
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 gap-y-14">
         {Array.from({ length: 4 }).map((_, index) => (
           <div key={index} className="flex flex-col pt-6">

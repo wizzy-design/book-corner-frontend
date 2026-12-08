@@ -5,6 +5,7 @@ import Hero from "@/components/Hero";
 import Books from "@/components/Books";
 import BooksSkeleton from "@/components/BooksSkeleton";
 import GenreFilter from "@/components/GenreFilter";
+import CatalogSearch from "@/components/CatalogSearch";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getTags } from "@/lib/api";
@@ -22,17 +23,13 @@ async function GenreFilterSection() {
   if (!Array.isArray(tags) || tags.length === 0) {
     return null;
   }
-  return (
-    <div className="pt-4 pb-2">
-      <GenreFilter tags={tags} />
-    </div>
-  );
+  return <GenreFilter tags={tags} />;
 }
 
 export default function Home({ searchParams }: HomeProps) {
   return (
     <div className="flex min-h-screen flex-col bg-bookshop-pattern text-ink">
-      <Navbar showSearch />
+      <Navbar />
 
       <Hero />
 
@@ -42,17 +39,32 @@ export default function Home({ searchParams }: HomeProps) {
             On the shelf
           </h2>
 
-          <Suspense
-            fallback={
-              <div aria-hidden="true" className="flex gap-2 pt-4 pb-4">
-                <div className="h-8 w-16 rounded-full bg-surface-muted animate-pulse" />
-                <div className="h-8 w-24 rounded-full bg-surface-muted animate-pulse" />
-                <div className="h-8 w-24 rounded-full bg-surface-muted animate-pulse" />
-              </div>
-            }
-          >
-            <GenreFilterSection />
-          </Suspense>
+          <div className="mt-4 w-full sm:max-w-md">
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className="h-10 w-full rounded-full border border-border-subtle bg-surface-card"
+                />
+              }
+            >
+              <CatalogSearch />
+            </Suspense>
+          </div>
+
+          <div className="mt-4 border-b border-border-subtle/80 pb-2">
+            <Suspense
+              fallback={
+                <div aria-hidden="true" className="flex gap-2 pb-2">
+                  <div className="h-8 w-16 rounded-full bg-surface-muted animate-pulse" />
+                  <div className="h-8 w-24 rounded-full bg-surface-muted animate-pulse" />
+                  <div className="h-8 w-24 rounded-full bg-surface-muted animate-pulse" />
+                </div>
+              }
+            >
+              <GenreFilterSection />
+            </Suspense>
+          </div>
         </div>
 
         <Suspense fallback={<BooksSkeleton />}>

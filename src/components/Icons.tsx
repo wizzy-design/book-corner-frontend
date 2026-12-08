@@ -11,3 +11,50 @@ export function WhatsAppIcon({ className = "h-4 w-4 fill-current" }: { className
 export function BookPlaceholderIcon({ className = "h-8 w-8 stroke-current" }: { className?: string }) {
   return <BookOpen className={className} strokeWidth={1.5} aria-hidden="true" />;
 }
+
+export function BookCornerIcon({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      {/* Top open pages */}
+      <path
+        d="M5.5 8.5C9.3 8.5 13 9.2 16 11.3C19 9.2 22.7 8.5 26.5 8.5V18.8C22.7 18.8 19 19.4 16 21.3C13 19.4 9.3 18.8 5.5 18.8V8.5Z"
+        stroke="#D15B79"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Center spine */}
+      <path
+        d="M16 11.3V21.3"
+        stroke="#D15B79"
+        strokeWidth="1.1"
+        strokeOpacity="0.6"
+        strokeLinecap="round"
+      />
+      {/* Second page layer underneath */}
+      <path
+        d="M3.8 11.4V21.2C8.3 21.2 12.4 21.9 16 23.6C19.6 21.9 23.7 21.2 28.2 21.2V11.4"
+        stroke="#D15B79"
+        strokeWidth="1.05"
+        strokeOpacity="0.45"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Outer cover / bottom page layer */}
+      <path
+        d="M2.2 14.2V23.6C7.4 23.6 12 24.4 16 26C20 24.4 24.6 23.6 29.8 23.6V14.2"
+        stroke="#D15B79"
+        strokeWidth="1.05"
+        strokeOpacity="0.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Bookmark ribbon */}
+      <path
+        d="M20.6 8.9V14.8L21.9 13.7L23.2 14.8V8.6"
+        fill="#D15B79"
+        fillOpacity="0.85"
+      />
+    </svg>
+  );
+}
