@@ -14,6 +14,7 @@ import {
 import type { Book } from "@/models/book";
 import { formatPrice, getStockStatus } from "@/utils";
 import { playPageFlip, playOptionTap } from "@/lib/sound";
+import { useShortlist } from "@/context/ShortlistContext";
 import BookCoverImage from "./BookCoverImage";
 
 interface RecommendationDeckProps {
@@ -27,7 +28,7 @@ export default function RecommendationDeck({
 }: RecommendationDeckProps) {
   const safeBooks = Array.isArray(books) ? books.filter((b) => Boolean(b?.id)) : [];
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [shortlistedIds, setShortlistedIds] = useState<number[]>([]);
+  const { addBook, toggleBook, isShortlisted, openDrawer, totalItems: totalShortlisted } = useShortlist();
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [exitDirection, setExitDirection] = useState<"left" | "right" | null>(null);
@@ -47,15 +48,15 @@ export default function RecommendationDeck({
 
   const isFinished = currentIndex >= safeBooks.length;
   const activeBook = !isFinished ? safeBooks[currentIndex] : null;
-  const shortlistedBooks = safeBooks.filter((b) => shortlistedIds.includes(b.id));
+  const shortlistedBooks = safeBooks.filter((b) => isShortlisted(b.id));
 
   const advanceCard = (direction: "left" | "right", saveBook = false) => {
     if (!activeBook || exitDirection) return;
 
     playPageFlip(soundEnabled);
 
-    if (saveBook && !shortlistedIds.includes(activeBook.id)) {
-      setShortlistedIds((prev) => [...prev, activeBook.id]);
+    if (saveBook) {
+      addBook(activeBook);
     }
 
     setExitDirection(direction);
@@ -81,11 +82,13 @@ export default function RecommendationDeck({
     setExitDirection(null);
   };
 
-  const toggleShortlist = (bookId: number) => {
+  const toggleShortlist = (book: Book, isTop: boolean) => {
+    if (!isShortlisted(book.id) && isTop) {
+      advanceCard("right", true);
+      return;
+    }
     playOptionTap(soundEnabled);
-    setShortlistedIds((prev) =>
-      prev.includes(bookId) ? prev.filter((id) => id !== bookId) : [...prev, bookId]
-    );
+    toggleBook(book);
   };
 
   // Pointer drag handlers for swipe gestures
@@ -227,11 +230,15 @@ export default function RecommendationDeck({
           <span>
             {currentIndex + 1} / {safeBooks.length}
           </span>
-          {shortlistedIds.length > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand-pink px-2.5 py-0.5 text-[11px] font-semibold text-brand-pink-dark">
+          {totalShortlisted > 0 && (
+            <button
+              type="button"
+              onClick={openDrawer}
+              className="inline-flex items-center gap-1 rounded-full bg-brand-pink px-2.5 py-0.5 text-[11px] font-semibold text-brand-pink-dark transition hover:bg-brand-pink-hover"
+            >
               <Heart className="h-3 w-3 fill-current" aria-hidden="true" />
-              {shortlistedIds.length} saved
-            </span>
+              {totalShortlisted} saved
+            </button>
           )}
         </div>
       </div>
@@ -246,7 +253,7 @@ export default function RecommendationDeck({
             const isTop = stackPosition === 0;
             const { isOutOfStock, isLowStock, shortLabel } = getStockStatus(book.stock);
             const tags = Array.isArray(book.tags) ? book.tags : [];
-            const isSaved = shortlistedIds.includes(book.id);
+            const isSaved = isShortlisted(book.id);
 
             let cardTransform = "";
             if (isTop) {
@@ -332,7 +339,7 @@ export default function RecommendationDeck({
 
                       <button
                         type="button"
-                        onClick={() => toggleShortlist(book.id)}
+                        onClick={() => toggleShortlist(book, isTop)}
                         aria-label={isSaved ? "Remove from shortlist" : "Save to shortlist"}
                         className={`rounded-full p-1.5 transition ${
                           isSaved

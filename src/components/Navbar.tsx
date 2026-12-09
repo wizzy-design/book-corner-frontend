@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import CartButton from "./CartButton";
+import ShortlistButton from "./ShortlistButton";
 import { BookCornerIcon } from "./Icons";
 import StickyHeader from "./StickyHeader";
 
@@ -47,6 +48,7 @@ export default function Navbar({
               </Link>
             )}
 
+            <ShortlistButton />
             <CartButton />
           </nav>
         </div>

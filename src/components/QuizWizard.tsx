@@ -8,8 +8,8 @@ import {
   RotateCcw,
   Check,
   Loader2,
-  ArrowLeft,
-  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -33,14 +33,35 @@ function getProgressCue(index: number, total: number): string {
 }
 
 export default function QuizWizard({ questions }: QuizWizardProps) {
+  const [visitKey, setVisitKey] = useState(0);
+  const wasHiddenRef = useRef(false);
+
+  useEffect(() => {
+    if (wasHiddenRef.current) {
+      wasHiddenRef.current = false;
+      queueMicrotask(() => setVisitKey((k) => k + 1));
+    }
+    return () => {
+      wasHiddenRef.current = true;
+    };
+  }, []);
+
+  return <QuizWizardInner key={visitKey} questions={questions} />;
+}
+
+function QuizWizardInner({ questions }: QuizWizardProps) {
   const safeQuestions = Array.isArray(questions) ? questions : [];
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [recommendations, setRecommendations] = useState<QuizRecommendationItem[] | null>(null);
+  const [recommendations, setRecommendations] = useState<
+    QuizRecommendationItem[] | null
+  >(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   useEffect(() => {
     return () => {
@@ -58,7 +79,8 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
         </div>
         <h1 className="text-xl font-bold text-zinc-900">Quiz Unavailable</h1>
         <p className="mt-2 text-sm text-zinc-500">
-          The recommendation quiz is currently being updated. Please browse our curated catalog in the meantime.
+          The recommendation quiz is currently being updated. Please browse our
+          curated catalog in the meantime.
         </p>
         <Link
           href="/#catalog"
@@ -76,9 +98,13 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
   }
 
   const totalQuestions = safeQuestions.length;
-  const progressPercent = Math.round(((currentIndex + 1) / totalQuestions) * 100);
+  const progressPercent = Math.round(
+    ((currentIndex + 1) / totalQuestions) * 100,
+  );
   const currentAnswer = answers[currentQuestion.id];
-  const currentOptions = Array.isArray(currentQuestion.options) ? currentQuestion.options : [];
+  const currentOptions = Array.isArray(currentQuestion.options)
+    ? currentQuestion.options
+    : [];
   const isLastQuestion = currentIndex === totalQuestions - 1;
   const progressCue = getProgressCue(currentIndex, totalQuestions);
 
@@ -91,7 +117,6 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
 
   const handleSelectOption = (optionId: number) => {
     clearPendingAutoAdvance();
-    playOptionTap(soundEnabled);
 
     setAnswers((prev) => ({
       ...prev,
@@ -135,13 +160,17 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
     }));
 
     try {
-      const results = await submitQuizRecommendation({ answers: payloadAnswers });
+      const results = await submitQuizRecommendation({
+        answers: payloadAnswers,
+      });
       playSuccessChime(soundEnabled);
       setRecommendations(results);
     } catch (err: unknown) {
       console.error("Error submitting quiz:", err);
       setErrorMessage(
-        err instanceof Error ? err.message : "Failed to generate recommendations. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Failed to generate recommendations. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -170,11 +199,17 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
             <button
               type="button"
               onClick={() => setSoundEnabled((prev) => !prev)}
-              aria-label={soundEnabled ? "Mute quiz sounds" : "Enable quiz sounds"}
+              aria-label={
+                soundEnabled ? "Mute quiz sounds" : "Enable quiz sounds"
+              }
               title={soundEnabled ? "Mute sounds" : "Enable sounds"}
               className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-surface-card text-ink-secondary transition hover:bg-surface-muted"
             >
-              {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              {soundEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
             </button>
           </div>
 
@@ -182,7 +217,8 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
             Your Personalized Reading Matches
           </h1>
           <p className="mt-2 text-sm sm:text-base text-zinc-600 max-w-xl mx-auto">
-            Based on your answers, our recommendation algorithm selected these books for your reading list:
+            Based on your answers, our recommendation algorithm selected these
+            books for your reading list:
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -205,13 +241,16 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
 
         {recommendations.length > 0 ? (
           <RecommendationDeck
-            books={recommendations.map((item) => item?.book ?? (item as unknown as Book))}
+            books={recommendations.map(
+              (item) => item?.book ?? (item as unknown as Book),
+            )}
             soundEnabled={soundEnabled}
           />
         ) : (
           <div className="mx-auto max-w-md rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-xs">
             <p className="text-sm text-zinc-600">
-              No direct matches found for your exact combination. Check out our general catalog for all bestseller titles.
+              No direct matches found for your exact combination. Check out our
+              general catalog for all bestseller titles.
             </p>
             <Link
               href="/#catalog"
@@ -226,43 +265,57 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
   }
 
   return (
-    <>
-      <div className="mb-8 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-pink px-3.5 py-1 text-xs font-semibold text-brand-pink-dark ring-1 ring-inset ring-brand-pink-dark/20">
-          Personalized Discovery
-        </span>
-        <h1 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 font-sans!">
-          Find Your Next Great Read
-        </h1>
-        <p className="mt-2 text-sm sm:text-base text-zinc-600 max-w-lg mx-auto">
-          Tell us your favorite mood, themes, and pacing. We’ll match you with books from our Jos catalog.
-        </p>
-      </div>
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-16 xl:gap-20 lg:items-center">
+      {/* Left Column: Intro & Progress */}
+      <div className="lg:col-span-5">
+        <div className="text-left">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-pink/70 px-3 py-1 text-xs font-semibold text-brand-pink-dark">
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            Reading Match
+          </span>
 
-      <div className="mx-auto max-w-2xl">
+          <h1 className="mt-4 font-display! text-3xl font-medium leading-[1.08] tracking-[-0.025em] text-ink [font-variation-settings:'opsz'_144] sm:text-4xl lg:text-[2.65rem]">
+            Find your next{" "}
+            <em className="font-normal italic text-brand-pink-dark">great</em>{" "}
+            read.
+          </h1>
+
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-secondary sm:text-base">
+            Tell us your mood and pace, and we&apos;ll pull books from our shelf
+            to match.
+          </p>
+        </div>
+
         {/* Progress Card */}
-        <div className="mb-6 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-zinc-500 mb-2.5">
+        <div className="mt-6 rounded-2xl border border-border-subtle bg-surface-card p-5 shadow-[0_8px_24px_-14px_rgba(28,25,23,0.12)]">
+          <div className="flex items-center justify-between text-xs text-ink-muted">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-zinc-900">
+              <span className="font-semibold text-ink">
                 Question {currentIndex + 1} of {totalQuestions}
               </span>
-              <span className="text-zinc-300" aria-hidden="true">•</span>
-              <span className="text-brand-pink-dark font-medium">{progressCue}</span>
+              <span className="text-border-subtle" aria-hidden="true">
+                •
+              </span>
+              <span className="font-medium text-brand-pink-dark">
+                {progressCue}
+              </span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <span>{progressPercent}%</span>
-              <button
-                type="button"
-                onClick={() => setSoundEnabled((prev) => !prev)}
-                aria-label={soundEnabled ? "Mute quiz sounds" : "Enable quiz sounds"}
-                title={soundEnabled ? "Mute sounds" : "Enable sounds"}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border-subtle bg-surface text-ink-secondary transition hover:bg-surface-muted"
-              >
-                {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((prev) => !prev)}
+              aria-label={
+                soundEnabled ? "Mute quiz sounds" : "Enable quiz sounds"
+              }
+              title={soundEnabled ? "Mute sounds" : "Enable sounds"}
+              className="inline-flex mb-1.5 h-7 w-7 items-center justify-center rounded-full border border-border-subtle bg-surface text-ink-secondary transition hover:bg-surface-muted"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
+            </button>
           </div>
 
           <div
@@ -271,29 +324,51 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Quiz completion progress"
-            className="h-2 w-full overflow-hidden rounded-full bg-zinc-100"
+            className="mt-3.5 grid gap-1.5"
+            style={{
+              gridTemplateColumns: `repeat(${totalQuestions}, minmax(0, 1fr))`,
+            }}
           >
-            <div
-              className="h-full bg-brand-pink-dark transition-all duration-300 ease-out"
-              style={{ width: `${progressPercent}%` }}
-            />
+            {questions.map((q, idx) => {
+              const isCompleted = idx < currentIndex || Boolean(answers[q.id]);
+              const isCurrent = idx === currentIndex;
+              return (
+                <div
+                  key={q.id}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    isCurrent
+                      ? "bg-brand-pink-dark"
+                      : isCompleted
+                        ? "bg-brand-pink-dark/45"
+                        : "bg-surface-muted"
+                  }`}
+                />
+              );
+            })}
           </div>
         </div>
+      </div>
 
-        {/* Active Question Card */}
-        <fieldset
+      {/* Right Column: Active Question Card */}
+      <div className="lg:col-span-7 w-full">
+        <div
           key={currentQuestion.id}
-          className="animate-question-enter rounded-3xl border border-zinc-200 bg-white p-6 sm:p-10 shadow-xs"
+          role="group"
+          aria-labelledby="quiz-question-heading"
+          className="animate-question-enter rounded-3xl border border-border-subtle bg-surface-card p-6 sm:p-8 shadow-[0_12px_32px_-16px_rgba(28,25,23,0.12)]"
         >
           <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-brand-pink-dark mb-2">
             Step {currentIndex + 1}
           </span>
 
-          <legend className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 font-sans!">
+          <h2
+            id="quiz-question-heading"
+            className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-sans!"
+          >
             {currentQuestion.prompt}
-          </legend>
+          </h2>
 
-          <div role="radiogroup" className="mt-8 space-y-3">
+          <div role="radiogroup" className="mt-6 space-y-3">
             {currentOptions.map((option) => {
               const isSelected = currentAnswer === option.id;
               return (
@@ -328,19 +403,22 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
           </div>
 
           {errorMessage && (
-            <div role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">
+            <div
+              role="alert"
+              className="mt-4 rounded-xl bg-rose-50 p-3 text-xs text-rose-700"
+            >
               {errorMessage}
             </div>
           )}
 
-          <div className="mt-10 flex items-center justify-between border-t border-zinc-100 pt-6">
+          <div className="mt-8 flex items-center justify-between border-t border-zinc-100 pt-5">
             <button
               type="button"
               onClick={handlePrevious}
               disabled={currentIndex === 0 || isSubmitting}
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-50 disabled:opacity-40"
             >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Previous</span>
             </button>
 
@@ -353,7 +431,10 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    <Loader2
+                      className="h-3.5 w-3.5 animate-spin"
+                      aria-hidden="true"
+                    />
                     <span>Finding Your Books...</span>
                   </>
                 ) : (
@@ -371,12 +452,12 @@ export default function QuizWizard({ questions }: QuizWizardProps) {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-40"
               >
                 <span>Next</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
-        </fieldset>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

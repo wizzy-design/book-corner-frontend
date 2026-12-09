@@ -42,8 +42,8 @@ export default function OrderReceiptPage({
     <div className="flex min-h-screen flex-col bg-bookshop-pattern text-foreground">
       <Navbar showBackToCatalog />
 
-      <main className="flex-1 py-10 sm:py-16">
-        <div className="site-container">
+      <main className="flex-1 flex flex-col py-10 sm:py-16">
+        <div className="site-container my-auto">
           <Suspense fallback={<OrderReceiptSkeleton />}>
             <OrderReceiptContent params={params} searchParams={searchParams} />
           </Suspense>

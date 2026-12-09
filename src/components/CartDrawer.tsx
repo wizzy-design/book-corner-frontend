@@ -27,24 +27,31 @@ export default function CartDrawer() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isDrawerOpen, closeDrawer]);
 
-  if (!isDrawerOpen) return null;
-
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end"
+      className={`fixed inset-0 z-50 flex justify-end transition-[visibility] duration-300 ${
+        isDrawerOpen ? "visible" : "invisible pointer-events-none"
+      }`}
       role="dialog"
       aria-modal="true"
+      aria-hidden={!isDrawerOpen}
       aria-labelledby="cart-drawer-title"
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-ink/40 backdrop-blur-xs transition-opacity"
+        className={`fixed inset-0 bg-ink/40 backdrop-blur-xs transition-opacity duration-300 ease-out ${
+          isDrawerOpen ? "opacity-100" : "opacity-0"
+        }`}
         onClick={closeDrawer}
         aria-hidden="true"
       />
 
       {/* Drawer Panel */}
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-surface-card shadow-2xl border-l border-border-subtle">
+      <aside
+        className={`relative z-10 flex h-full w-full max-w-md flex-col border-l border-border-subtle bg-surface-card shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isDrawerOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-brand-pink-dark" aria-hidden="true" />

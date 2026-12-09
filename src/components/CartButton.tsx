@@ -11,7 +11,7 @@ export default function CartButton() {
     <button
       type="button"
       onClick={openDrawer}
-      className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition active:scale-95 ${
+      className={`group relative inline-flex h-9 w-9 items-center justify-center rounded-full transition active:scale-95 ${
         hasItems
           ? "bg-ink text-white shadow-xs hover:bg-ink/90"
           : "border border-border-subtle bg-surface-card text-ink hover:border-ink/40 hover:bg-surface-muted/50"
@@ -20,7 +20,7 @@ export default function CartButton() {
       title="Basket"
     >
       <ShoppingCart
-        className={`h-4 w-4 ${hasItems ? "text-brand-pink" : "text-brand-pink-dark"}`}
+        className={`h-4 w-4 transition-transform duration-200 group-hover:scale-110 ${hasItems ? "text-brand-pink" : "text-brand-pink-dark"}`}
         aria-hidden="true"
       />
       {hasItems && (

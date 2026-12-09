@@ -48,7 +48,7 @@ async function BookDetailContent({ params }: BookPageProps) {
   }
 
   return (
-    <div className="site-container">
+    <div className="site-container my-auto">
       <nav aria-label="Breadcrumb" className="mb-8">
         <ol className="flex items-center gap-2 text-xs text-zinc-500">
           <li>
@@ -76,7 +76,7 @@ async function BookDetailContent({ params }: BookPageProps) {
 
 function BookDetailSkeleton() {
   return (
-    <div className="site-container animate-pulse" aria-busy="true" aria-label="Loading book details">
+    <div className="site-container my-auto animate-pulse" aria-busy="true" aria-label="Loading book details">
       <div className="mb-8 h-4 w-48 rounded bg-zinc-200" />
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16 items-start">
         <div className="lg:col-span-5">
@@ -99,7 +99,7 @@ export default function BookPage({ params }: BookPageProps) {
     <div className="flex min-h-screen flex-col bg-bookshop-pattern text-ink">
       <Navbar showBackToCatalog />
 
-      <main className="flex-1 py-10 sm:py-16">
+      <main className="flex-1 flex flex-col py-10 sm:py-16">
         <Suspense fallback={<BookDetailSkeleton />}>
           <BookDetailContent params={params} />
         </Suspense>

@@ -52,8 +52,8 @@ export default function QuizPage() {
     <div className="flex min-h-screen flex-col bg-bookshop-pattern text-ink">
       <Navbar showQuizLink={false} showBackToCatalog />
 
-      <main className="flex-1 py-10 sm:py-16">
-        <div className="site-container">
+      <main className="flex-1 flex flex-col py-8 sm:py-12">
+        <div className="site-container my-auto">
           <Suspense fallback={<QuizSkeleton />}>
             <QuizContent />
           </Suspense>
