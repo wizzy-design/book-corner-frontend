@@ -83,7 +83,7 @@ export default function Home({ searchParams }: HomeProps) {
             </div>
             <Link
               href="/quiz"
-              className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-background transition hover:bg-ink/90 sm:self-auto"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-background transition hover:bg-ink/90"
             >
               <span>Take the reading quiz</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

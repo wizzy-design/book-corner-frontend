@@ -49,7 +49,7 @@ function QuizSkeleton() {
 
 export default function QuizPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900">
+    <div className="flex min-h-screen flex-col bg-bookshop-pattern text-ink">
       <Navbar showQuizLink={false} showBackToCatalog />
 
       <main className="flex-1 py-10 sm:py-16">

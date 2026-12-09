@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ShoppingBag } from "lucide-react";
+import { Check, ShoppingCart } from "lucide-react";
 import type { Book } from "@/models/book";
 import { useCart } from "@/context/CartContext";
 import { formatPrice, getStockStatus } from "@/utils";
@@ -46,9 +46,9 @@ export default function BookCard({ book }: BookCardProps) {
           <button
             type="button"
             onClick={handleAddToBasket}
-            aria-label={`Add ${book.title || "book"} to basket`}
-            title={added ? "Added to basket" : "Add to basket"}
-            className={`absolute bottom-2.5 right-2.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-all duration-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-pink-dark ${
+            aria-label={`Add ${book.title || "book"} to cart`}
+            title={added ? "Added to cart" : "Add to cart"}
+            className={`max-sm:hidden flex absolute bottom-2.5 right-2.5 z-10 h-9 w-9 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-all duration-200 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-pink-dark ${
               added
                 ? "opacity-100 translate-y-0 border-emerald-600 bg-emerald-600 text-white"
                 : "opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 border-border-subtle/70 bg-surface-card/95 text-ink backdrop-blur-xs hover:border-brand-pink-dark hover:bg-brand-pink-dark hover:text-white active:scale-95"
@@ -57,34 +57,65 @@ export default function BookCard({ book }: BookCardProps) {
             {added ? (
               <Check className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         )}
       </div>
 
       {/* Book Details */}
-      <Link href={`/books/${book.id}`} className="mt-3 flex flex-col cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-pink-dark rounded-lg">
-          {tags.length > 0 && (
-            <div className="mb-1 flex flex-wrap gap-1">
-              {tags.slice(0, 2).map((t) => (
-                <span
-                  key={t.id}
-                  className="rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-semibold text-ink-secondary"
-                >
-                  {t.name}
-                </span>
-              ))}
-            </div>
-          )}
+      <div className="mt-3 flex flex-col">
+        {tags.length > 0 && (
+          <Link href={`/books/${book.id}`} className="mb-1 flex flex-wrap gap-1 focus:outline-hidden">
+            {tags.slice(0, 2).map((t) => (
+              <span
+                key={t.id}
+                className="rounded-full bg-surface-muted px-2 py-0.5 text-[10px] font-semibold text-ink-secondary"
+              >
+                {t.name}
+              </span>
+            ))}
+          </Link>
+        )}
 
-          <h3
-            className="line-clamp-1 text-base font-bold transition-colors font-sans! group-hover:text-brand-pink-dark"
-            title={book.title}
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            href={`/books/${book.id}`}
+            className="min-w-0 flex-1 rounded-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-pink-dark"
           >
-            {book.title || "Untitled Book"}
-          </h3>
+            <h3
+              className="line-clamp-1 text-base font-bold transition-colors font-sans! group-hover:text-brand-pink-dark"
+              title={book.title}
+            >
+              {book.title || "Untitled Book"}
+            </h3>
+          </Link>
 
+          {!isOutOfStock && (
+            <button
+              type="button"
+              onClick={handleAddToBasket}
+              aria-label={`Add ${book.title || "book"} to cart`}
+              title={added ? "Added to cart" : "Add to cart"}
+              className={`sm:hidden flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition active:scale-95 ${
+                added
+                  ? "border-emerald-600 bg-emerald-600 text-white"
+                  : "border-border-subtle bg-surface-card text-ink-secondary hover:border-brand-pink-dark hover:text-brand-pink-dark"
+              }`}
+            >
+              {added ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </div>
+
+        <Link
+          href={`/books/${book.id}`}
+          className="flex flex-col rounded-lg focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brand-pink-dark"
+        >
           <p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">
             By {book.author || "Unknown Author"}
           </p>
@@ -106,7 +137,8 @@ export default function BookCard({ book }: BookCardProps) {
               {shortLabel}
             </span>
           </div>
-      </Link>
+        </Link>
+      </div>
     </article>
   );
 }

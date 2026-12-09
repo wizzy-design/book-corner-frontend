@@ -5,7 +5,7 @@ import { BookPlaceholderIcon } from "@/components/Icons";
 
 export default function BookNotFound() {
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-50 text-zinc-900">
+    <div className="flex min-h-screen flex-col bg-bookshop-pattern text-ink">
       <Navbar showBackToCatalog />
 
       <main className="flex-1 flex items-center justify-center p-6 text-center">

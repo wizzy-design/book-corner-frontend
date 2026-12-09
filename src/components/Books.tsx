@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Book, BooksApiResponse } from "@/models/book";
 import { getBooks } from "@/lib/api";
 import BookCard from "./BookCard";
@@ -86,8 +87,8 @@ export default async function Books({ searchParams }: BooksProps) {
       </div>
 
       {/* Catalog Footer: Summary & Pagination */}
-      <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-border-subtle/80 pt-6 sm:flex-row">
-        <p className="text-xs text-ink-muted">
+      <div className="mt-12 flex flex-col-reverse items-center justify-between gap-4 border-t border-border-subtle/80 pt-6 sm:mt-14 sm:flex-row">
+        <p className="text-center text-xs text-ink-muted sm:text-left">
           {query || genre || totalPages > 1 ? (
             <>
               Showing <span className="font-medium text-ink">{books.length}</span> of{" "}
@@ -112,24 +113,29 @@ export default async function Books({ searchParams }: BooksProps) {
         </p>
 
         {totalPages > 1 && (
-          <nav aria-label="Catalog pagination" className="flex items-center gap-1.5">
+          <nav
+            aria-label="Catalog pagination"
+            className="flex items-center justify-center gap-1.5"
+          >
             {currentPage > 1 ? (
               <Link
                 href={createPageUrl(currentPage - 1)}
-                className="rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-surface-card text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink sm:w-auto sm:gap-1 sm:px-3"
               >
-                Previous
+                <ChevronLeft className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">Previous</span>
               </Link>
             ) : (
               <span
                 aria-disabled="true"
-                className="cursor-not-allowed rounded-full border border-border-subtle bg-surface-muted/60 px-3.5 py-1.5 text-xs font-medium text-ink-subtle"
+                className="inline-flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-full border border-border-subtle bg-surface-muted/60 text-xs font-medium text-ink-subtle sm:w-auto sm:gap-1 sm:px-3"
               >
-                Previous
+                <ChevronLeft className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">Previous</span>
               </span>
             )}
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center justify-center gap-1">
               {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
                 const isCurrent = p === currentPage;
                 return (
@@ -137,7 +143,7 @@ export default async function Books({ searchParams }: BooksProps) {
                     key={p}
                     href={createPageUrl(p)}
                     aria-current={isCurrent ? "page" : undefined}
-                    className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-medium transition ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-medium transition sm:h-7 sm:w-7 ${
                       isCurrent
                         ? "border-ink bg-ink text-background"
                         : "border-border-subtle bg-surface-card text-ink-secondary hover:border-ink/40 hover:text-ink"
@@ -152,16 +158,18 @@ export default async function Books({ searchParams }: BooksProps) {
             {currentPage < totalPages ? (
               <Link
                 href={createPageUrl(currentPage + 1)}
-                className="rounded-full border border-border-subtle bg-surface-card px-3.5 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-surface-card text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink sm:w-auto sm:gap-1 sm:px-3"
               >
-                Next
+                <span className="sr-only sm:not-sr-only">Next</span>
+                <ChevronRight className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
               </Link>
             ) : (
               <span
                 aria-disabled="true"
-                className="cursor-not-allowed rounded-full border border-border-subtle bg-surface-muted/60 px-3.5 py-1.5 text-xs font-medium text-ink-subtle"
+                className="inline-flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-full border border-border-subtle bg-surface-muted/60 text-xs font-medium text-ink-subtle sm:w-auto sm:gap-1 sm:px-3"
               >
-                Next
+                <span className="sr-only sm:not-sr-only">Next</span>
+                <ChevronRight className="h-4 w-4 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
               </span>
             )}
           </nav>

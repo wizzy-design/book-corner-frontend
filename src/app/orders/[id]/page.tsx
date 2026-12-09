@@ -39,7 +39,7 @@ export default function OrderReceiptPage({
   searchParams,
 }: OrderPageProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-bookshop-pattern text-foreground">
       <Navbar showBackToCatalog />
 
       <main className="flex-1 py-10 sm:py-16">

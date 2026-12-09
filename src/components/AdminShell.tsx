@@ -50,7 +50,7 @@ export default function AdminShell({ children }: AdminShellProps) {
 
   if (!isClient || !token) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-ink">
+      <div className="flex min-h-screen items-center justify-center bg-bookshop-pattern text-ink">
         <div className="flex items-center gap-2.5 text-sm text-ink-muted">
           <Loader2 className="h-4 w-4 animate-spin text-brand-pink-dark" />
           <span>Checking admin session...</span>
@@ -65,7 +65,7 @@ export default function AdminShell({ children }: AdminShellProps) {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-bookshop-pattern text-foreground">
       <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface-card/95 backdrop-blur-md">
         <div className="site-container flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-6">

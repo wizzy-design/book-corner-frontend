@@ -16,7 +16,7 @@ export default function AdminOrderDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-background text-sm text-ink-muted">
+        <div className="flex min-h-screen items-center justify-center bg-bookshop-pattern text-sm text-ink-muted">
           Loading order...
         </div>
       }

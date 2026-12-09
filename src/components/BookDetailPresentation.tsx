@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { MapPin, Truck, Sparkles, MessageCircle, Share2, Check, ShoppingBag } from "lucide-react";
+import {
+  Share2,
+  Check,
+  Minus,
+  Plus,
+  ShoppingCart,
+} from "lucide-react";
 import type { Book } from "@/models/book";
 import { useCart } from "@/context/CartContext";
 import { formatPrice, getStockStatus } from "@/utils";
@@ -14,42 +20,57 @@ interface BookDetailPresentationProps {
   book: Book;
 }
 
-export default function BookDetailPresentation({ book }: BookDetailPresentationProps) {
-  const safeStock = typeof book.stock === "number" && Number.isFinite(book.stock) ? book.stock : 0;
+export default function BookDetailPresentation({
+  book,
+}: BookDetailPresentationProps) {
+  const safeStock =
+    typeof book.stock === "number" && Number.isFinite(book.stock)
+      ? book.stock
+      : 0;
   const [quantity, setQuantity] = useState(1);
   const [copied, setCopied] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
-  const { addItem, openDrawer } = useCart();
+  const { addItem, items, isHydrated, openDrawer } = useCart();
+  const inCartQuantity = isHydrated
+    ? (items.find((item) => item.bookId === book.id)?.quantity ?? 0)
+    : 0;
 
   const { isOutOfStock, isLowStock, detailedLabel } = getStockStatus(safeStock);
   const maxQuantity = Math.max(1, safeStock);
   const tags = Array.isArray(book.tags) ? book.tags : [];
 
   const handleShare = async () => {
+    const url = window.location.href;
     try {
+      if (navigator.share) {
+        await navigator.share({ title: book.title, url });
+        return;
+      }
       if (navigator.clipboard) {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(url);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }
     } catch {
-      // Clipboard API unavailable
+      // Share cancelled or clipboard unavailable
     }
   };
 
   const handleAddToCart = () => {
     addItem(book, quantity);
     setAddedToCart(true);
-    openDrawer();
     setTimeout(() => setAddedToCart(false), 2000);
   };
 
-  const safePrice = typeof book.price === "number" && Number.isFinite(book.price) ? book.price : 0;
+  const safePrice =
+    typeof book.price === "number" && Number.isFinite(book.price)
+      ? book.price
+      : 0;
   const totalPrice = safePrice * quantity;
 
   const whatsappNumber = APP_CONSTANTS.phone.replace("+", "");
   const whatsappMessage = encodeURIComponent(
-    `Hello Book Corner! I would like to order:\n\nBook: "${book.title}"\nAuthor: ${book.author}\nQuantity: ${quantity}\nTotal: ${formatPrice(totalPrice)}\n\nPlease advise on delivery to my address.`
+    `Hello Book Corner! I would like to order:\n\nBook: "${book.title}"\nAuthor: ${book.author}\nQuantity: ${quantity}\nTotal: ${formatPrice(totalPrice)}\n\nPlease advise on delivery to my address.`,
   );
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 
@@ -59,7 +80,10 @@ export default function BookDetailPresentation({ book }: BookDetailPresentationP
       <div className="lg:col-span-5">
         <div className="sticky top-24">
           <div className="relative aspect-[1/1.05] w-full rounded-3xl bg-brand-pink flex items-center justify-center p-8 transition-colors duration-300 shadow-xs">
-            <div className="pointer-events-none absolute -inset-2 rounded-3xl bg-brand-pink/50 blur-xl opacity-60" aria-hidden="true" />
+            <div
+              className="pointer-events-none absolute -inset-2 rounded-3xl bg-brand-pink/50 blur-xl opacity-60"
+              aria-hidden="true"
+            />
 
             <div className="relative h-[95%] w-[80%] max-w-[320px]">
               <BookCoverImage
@@ -74,23 +98,18 @@ export default function BookDetailPresentation({ book }: BookDetailPresentationP
               />
             </div>
           </div>
-
-          <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-zinc-500">
-            <MapPin className="h-3.5 w-3.5 text-brand-pink-dark" aria-hidden="true" />
-            <span>Available for pickup in {APP_CONSTANTS.location}</span>
-          </div>
         </div>
       </div>
 
       {/* Right Column: Book Details & Actions */}
       <div className="lg:col-span-7 flex flex-col">
         {tags.length > 0 && (
-          <div className="mb-3 flex flex-wrap gap-1.5">
+          <div className="mb-4 flex flex-wrap gap-2">
             {tags.map((t) => (
               <Link
                 key={t.id}
                 href={`/?genre=${encodeURIComponent(t.name)}#catalog`}
-                className="rounded-full bg-brand-pink/60 px-3 py-1 text-xs font-semibold text-brand-pink-dark transition hover:bg-brand-pink"
+                className="inline-flex items-center rounded-full border border-border-subtle bg-surface-card px-3 py-1 text-xs font-medium text-ink-secondary shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition hover:border-brand-pink-dark/40 hover:bg-brand-pink/40 hover:text-brand-pink-dark"
               >
                 {t.name}
               </Link>
@@ -103,7 +122,10 @@ export default function BookDetailPresentation({ book }: BookDetailPresentationP
         </h1>
 
         <p className="mt-2 text-base text-zinc-600">
-          Written by <span className="font-semibold text-zinc-900">{book.author || "Unknown Author"}</span>
+          Written by{" "}
+          <span className="font-semibold text-zinc-900">
+            {book.author || "Unknown Author"}
+          </span>
         </p>
 
         {/* Price & Stock Row */}
@@ -123,7 +145,11 @@ export default function BookDetailPresentation({ book }: BookDetailPresentationP
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                isOutOfStock ? "bg-rose-500" : isLowStock ? "bg-amber-500" : "bg-emerald-500"
+                isOutOfStock
+                  ? "bg-rose-500"
+                  : isLowStock
+                    ? "bg-amber-500"
+                    : "bg-emerald-500"
               }`}
               aria-hidden="true"
             />
@@ -133,125 +159,141 @@ export default function BookDetailPresentation({ book }: BookDetailPresentationP
 
         {/* Book Synopsis / Description */}
         <section className="mt-6" aria-labelledby="book-description-heading">
-          <h2 id="book-description-heading" className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          <h2
+            id="book-description-heading"
+            className="font-sans! text-xs font-semibold uppercase tracking-wider text-zinc-400"
+          >
             Description
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-zinc-700 whitespace-pre-line">
-            {book.description?.trim() || "No description provided for this book."}
+            {book.description?.trim() ||
+              "No description provided for this book."}
           </p>
         </section>
 
         {/* Quantity Selector & Order Section */}
         {!isOutOfStock && (
-          <div className="mt-8 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs">
-            <h3 className="text-sm font-semibold text-zinc-900 mb-4">
-              Select Quantity &amp; Order
-            </h3>
-
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="flex items-center rounded-xl border border-zinc-300 bg-zinc-50 p-1 w-fit">
+          <div className="mt-8 rounded-2xl border border-border-subtle bg-surface-card p-4 shadow-[0_8px_28px_-16px_rgba(28,25,23,0.14)] sm:p-5">
+            {/* Quantity & Total */}
+            <div className="flex items-center justify-between gap-4">
+              <div
+                className="inline-flex h-11 items-center rounded-xl border border-border-subtle bg-surface-muted/50 p-1"
+                role="group"
+                aria-label="Quantity"
+              >
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   disabled={quantity <= 1}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-zinc-700 shadow-xs hover:bg-zinc-100 disabled:opacity-40 transition"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-ink transition hover:bg-surface-card hover:shadow-xs disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:shadow-none"
                   aria-label="Decrease quantity"
                 >
-                  -
+                  <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
                 <span
-                  className="w-12 text-center text-sm font-semibold text-zinc-900"
+                  className="w-9 text-center text-sm font-semibold tabular-nums text-ink"
                   aria-live="polite"
                 >
                   {quantity}
                 </span>
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
+                  onClick={() =>
+                    setQuantity((q) => Math.min(maxQuantity, q + 1))
+                  }
                   disabled={quantity >= maxQuantity}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-zinc-700 shadow-xs hover:bg-zinc-100 disabled:opacity-40 transition"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-ink transition hover:bg-surface-card hover:shadow-xs disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:shadow-none"
                   aria-label="Increase quantity"
                 >
-                  +
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="text-xs text-zinc-500">
-                Total: <span className="font-bold text-zinc-900 text-sm">{formatPrice(totalPrice)}</span>
+              <div className="text-right">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                  Total
+                </p>
+                <p className="text-lg font-bold leading-tight tabular-nums text-ink">
+                  {formatPrice(totalPrice)}
+                </p>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-3">
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-pink-dark px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-pink-dark/90 active:scale-[0.99]"
-              >
-                {addedToCart ? (
-                  <>
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    <span>Added to Basket</span>
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                    <span>Add to Basket</span>
-                  </>
-                )}
-              </button>
+            {quantity >= maxQuantity && maxQuantity > 1 && (
+              <p className="mt-2 text-xs text-amber-700">
+                That&apos;s all we have in stock.
+              </p>
+            )}
 
-              <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 active:scale-95"
+            {/* Actions */}
+            <div className="mt-4 flex flex-col gap-2.5">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white shadow-xs transition active:scale-[0.98] ${
+                    addedToCart
+                      ? "bg-emerald-600 hover:bg-emerald-600"
+                      : "bg-brand-pink-dark hover:bg-brand-pink-dark/90"
+                  }`}
                 >
-                  <WhatsAppIcon className="h-4 w-4 fill-current" />
-                  <span>Order via WhatsApp</span>
-                </a>
+                  {addedToCart ? (
+                    <>
+                      <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Added to Cart</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Add to Cart</span>
+                    </>
+                  )}
+                </button>
 
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50"
+                  title={copied ? "Link copied" : "Share"}
+                  className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface-card text-ink-secondary transition hover:border-ink/30 hover:text-ink active:scale-95"
                 >
                   {copied ? (
                     <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                   ) : (
                     <Share2 className="h-4 w-4" aria-hidden="true" />
                   )}
-                  <span>{copied ? "Link Copied!" : "Share"}</span>
+                  <span className="sr-only">{copied ? "Link copied" : "Share"}</span>
                 </button>
               </div>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 text-sm font-semibold text-emerald-700 transition hover:border-emerald-300 hover:bg-emerald-100 active:scale-[0.99]"
+              >
+                <WhatsAppIcon className="h-4 w-4 shrink-0 fill-current" />
+                <span>Order via WhatsApp</span>
+              </a>
             </div>
+
+            {/* In-cart status */}
+            {inCartQuantity > 0 && (
+              <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-surface-muted/60 px-3.5 py-2.5 text-xs">
+                <span className="inline-flex items-center gap-1.5 text-ink-secondary">
+                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                  {inCartQuantity} in your cart
+                </span>
+                <button
+                  type="button"
+                  onClick={openDrawer}
+                  className="font-semibold text-brand-pink-dark underline-offset-4 transition hover:underline"
+                >
+                  View cart
+                </button>
+              </div>
+            )}
           </div>
         )}
-
-        {/* Perks & Service Guarantees */}
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-zinc-200 pt-6">
-          <div className="flex items-start gap-3">
-            <Truck className="h-5 w-5 text-brand-pink-dark shrink-0 mt-0.5" aria-hidden="true" />
-            <div>
-              <h4 className="text-xs font-bold text-zinc-900">Nationwide Delivery</h4>
-              <p className="text-[11px] text-zinc-500">Fast doorstep shipping from Jos across Nigeria.</p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <Sparkles className="h-5 w-5 text-brand-pink-dark shrink-0 mt-0.5" aria-hidden="true" />
-            <div>
-              <h4 className="text-xs font-bold text-zinc-900">Original &amp; Curated</h4>
-              <p className="text-[11px] text-zinc-500">Carefully vetted, premium physical copies.</p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <MessageCircle className="h-5 w-5 text-brand-pink-dark shrink-0 mt-0.5" aria-hidden="true" />
-            <div>
-              <h4 className="text-xs font-bold text-zinc-900">Direct Support</h4>
-              <p className="text-[11px] text-zinc-500">Friendly assistance on WhatsApp anytime.</p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

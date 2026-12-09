@@ -31,7 +31,7 @@ export default function Hero() {
 
               <Link
                 href="/quiz"
-                className="group inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-border-subtle bg-surface-card/80 px-4 text-[13px] font-medium text-ink transition hover:border-brand-pink-dark/40 hover:bg-brand-pink/50 hover:text-brand-pink-dark active:scale-[0.97]"
+                className="group inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-brand-pink-dark/40 bg-brand-pink/50 px-4 text-[13px] font-medium text-brand-pink-dark transition hover:border-brand-pink-dark/60 hover:bg-brand-pink/80 active:scale-[0.97]"
               >
                 <Sparkles
                   className="h-3.5 w-3.5 text-brand-pink-dark transition-transform duration-300 group-hover:rotate-12"
