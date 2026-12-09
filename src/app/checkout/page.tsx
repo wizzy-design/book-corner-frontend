@@ -4,9 +4,16 @@ import Footer from "@/components/Footer";
 import CheckoutForm from "@/components/CheckoutForm";
 
 export const metadata: Metadata = {
-  title: "Checkout | Book Corner",
+  title: "Checkout",
   description:
     "Complete your Book Corner order with Pay on Delivery or Paystack.",
+  alternates: {
+    canonical: "/checkout",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function CheckoutPage() {

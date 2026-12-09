@@ -2,14 +2,32 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import type { QuizQuestion } from "@/models/quiz";
 import { getQuizQuestions } from "@/lib/api";
+import { getSiteUrl, SITE_NAME } from "@/lib/seo";
 import QuizWizard from "@/components/QuizWizard";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
+
+const quizDescription =
+  "Answer a few quick questions to receive deterministic, personalized book recommendations tailored to your reading vibe.";
 
 export const metadata: Metadata = {
-  title: "Book Recommendation Quiz | Book Corner",
-  description:
-    "Answer a few quick questions to receive deterministic, personalized book recommendations tailored to your reading vibe.",
+  title: "Book Recommendation Quiz",
+  description: quizDescription,
+  alternates: {
+    canonical: "/quiz",
+  },
+  openGraph: {
+    type: "website",
+    url: "/quiz",
+    title: `Book Recommendation Quiz | ${SITE_NAME}`,
+    description: quizDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Book Recommendation Quiz | ${SITE_NAME}`,
+    description: quizDescription,
+  },
 };
 
 async function QuizContent() {
@@ -48,8 +66,19 @@ function QuizSkeleton() {
 }
 
 export default function QuizPage() {
+  const siteUrl = getSiteUrl();
   return (
     <div className="flex min-h-screen flex-col bg-bookshop-pattern text-ink">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          name: `Book Recommendation Quiz | ${SITE_NAME}`,
+          url: `${siteUrl}/quiz`,
+          description: quizDescription,
+          isPartOf: { "@id": `${siteUrl}/#website` },
+        }}
+      />
       <Navbar showQuizLink={false} showBackToCatalog />
 
       <main className="flex-1 flex flex-col py-8 sm:py-12">

@@ -3,34 +3,34 @@
 
 :root {
   /* Core Surfaces & Ink */
-  --background: #FDFCFC;
-  --foreground: #1C1917;
-  --surface: #FDFCFC;
-  --surface-card: #FFFFFF;
-  --surface-muted: #F6F1F2;
-  --ink: #1C1917;
-  --ink-secondary: #57534E;
-  --ink-muted: #78716C;
-  --ink-subtle: #8A8279;
-  --border-subtle: #EAE2E4;
+  --background: #fdfcfc;
+  --foreground: #1c1917;
+  --surface: #fdfcfc;
+  --surface-card: #ffffff;
+  --surface-muted: #f6f1f2;
+  --ink: #1c1917;
+  --ink-secondary: #57534e;
+  --ink-muted: #78716c;
+  --ink-subtle: #8a8279;
+  --border-subtle: #eae2e4;
 
   /* Brand Colors */
-  --brand-pink: #FDECEF;
-  --brand-pink-hover: #F8DFE4;
-  --brand-pink-dark: #C93B60;
-  --brand-gold: #C58619;
+  --brand-pink: #fdecef;
+  --brand-pink-hover: #f8dfe4;
+  --brand-pink-dark: #c93b60;
+  --brand-gold: #c58619;
   --brand-emerald: #059669;
-  --brand-emerald-soft: #ECFDF5;
+  --brand-emerald-soft: #ecfdf5;
   --brand-emerald-text: #047857;
 
   /* Book Illustration Tokens */
-  --book-page: #FAF7F2;
-  --book-page-border: #E2DDD7;
-  --book-cover: #F5DDE2;
-  --book-headband-edge: #D8A77E;
-  --book-headband-center: #FCECEF;
-  --book-ribbon-from: #C93B60;
-  --book-ribbon-to: #A02848;
+  --book-page: #faf7f2;
+  --book-page-border: #e2ddd7;
+  --book-cover: #f5dde2;
+  --book-headband-edge: #d8a77e;
+  --book-headband-center: #fcecef;
+  --book-ribbon-from: #c93b60;
+  --book-ribbon-to: #a02848;
 }
 
 @theme inline {
@@ -78,7 +78,8 @@ body {
   font-family: var(--font-sans);
 }
 
-h1, h2 {
+h1,
+h2 {
   font-family: var(--font-serif);
 }
 
@@ -141,25 +142,31 @@ h1, h2 {
 }
 
 @keyframes hint-stamp-skip {
-  0%, 8% {
+  0%,
+  8% {
     opacity: 0;
   }
-  18%, 35% {
+  18%,
+  35% {
     opacity: 1;
   }
-  45%, 100% {
+  45%,
+  100% {
     opacity: 0;
   }
 }
 
 @keyframes hint-stamp-save {
-  0%, 40% {
+  0%,
+  40% {
     opacity: 0;
   }
-  50%, 68% {
+  50%,
+  68% {
     opacity: 1;
   }
-  78%, 100% {
+  78%,
+  100% {
     opacity: 0;
   }
 }

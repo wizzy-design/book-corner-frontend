@@ -67,50 +67,53 @@ export default function AdminShell({ children }: AdminShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-bookshop-pattern text-foreground">
       <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface-card/95 backdrop-blur-md">
-        <div className="site-container flex h-16 items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <Link
-              href="/admin/books"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2 shrink-0"
-            >
-              <span className="font-serif text-xl tracking-tight text-ink">
-                Book <span className="italic text-brand-pink-dark">Corner</span>
-              </span>
-              <span className="rounded-full bg-brand-pink px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-pink-dark">
-                Admin
-              </span>
-            </Link>
+        <div className="site-container flex h-16 items-center justify-between gap-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+          <Link
+            href="/admin/books"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-2 shrink-0 justify-self-start"
+          >
+            <span className="font-serif text-xl tracking-tight text-ink">
+              Book <span className="italic text-brand-pink-dark">Corner</span>
+            </span>
+            <span className="rounded-full bg-brand-pink px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-pink-dark">
+              Admin
+            </span>
+          </Link>
 
-            <nav aria-label="Admin navigation" className="hidden md:flex items-center gap-1.5">
-              {navItems.map(({ href, label, icon: Icon }) => {
-                const isActive = pathname === href || pathname.startsWith(`${href}/`);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                      isActive
-                        ? "bg-ink text-white"
-                        : "text-ink-secondary hover:bg-surface-muted hover:text-ink"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
+          <nav
+            aria-label="Admin navigation"
+            className="hidden md:flex items-center gap-1 rounded-full border border-border-subtle/80 bg-surface-muted/70 p-1 justify-self-center"
+          >
+            {navItems.map(({ href, label, icon: Icon }) => {
+              const isActive = pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                    isActive
+                      ? "bg-ink text-white shadow-xs"
+                      : "text-ink-secondary hover:bg-surface-card/70 hover:text-ink"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{label}</span>
+                </Link>
+              );
+            })}
+          </nav>
 
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-2 justify-self-end">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-background px-3.5 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-ink/40 hover:text-ink"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-ink-secondary transition hover:bg-surface-muted/70 hover:text-ink"
             >
               <span>Storefront</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </Link>
+
+            <span className="h-4 w-px bg-border-subtle" aria-hidden="true" />
 
             <button
               type="button"

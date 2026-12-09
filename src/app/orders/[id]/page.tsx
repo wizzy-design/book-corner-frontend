@@ -5,8 +5,12 @@ import Footer from "@/components/Footer";
 import OrderReceiptClient from "@/components/OrderReceiptClient";
 
 export const metadata: Metadata = {
-  title: "Order Receipt | Book Corner",
+  title: "Order Receipt",
   description: "View your Book Corner order receipt and payment status.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 interface OrderPageProps {

@@ -14,6 +14,7 @@ export async function POST(request: Request) {
   revalidateTag("books", "max");
   revalidateTag("tags", "max");
   revalidatePath("/");
+  revalidatePath("/sitemap.xml");
 
   if (bookId !== undefined && bookId !== null) {
     revalidateTag(`book-${bookId}`, "max");

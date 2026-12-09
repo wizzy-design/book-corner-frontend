@@ -2,8 +2,10 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Book, BooksApiResponse } from "@/models/book";
 import { getBooks } from "@/lib/api";
+import { buildBookListJsonLd } from "@/lib/seo";
 import BookCard from "./BookCard";
 import { BookPlaceholderIcon } from "./Icons";
+import JsonLd from "./JsonLd";
 
 interface BooksSearchParams {
   query?: string;
@@ -79,6 +81,7 @@ export default async function Books({ searchParams }: BooksProps) {
 
   return (
     <section className="site-container pt-4 pb-12">
+      <JsonLd data={buildBookListJsonLd(books)} />
       {/* Books Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 gap-y-14">
         {books.map((book) => (

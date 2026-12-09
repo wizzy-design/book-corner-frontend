@@ -3,9 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBookById } from "@/lib/api";
+import {
+  buildBookJsonLd,
+  buildBreadcrumbJsonLd,
+  SITE_NAME,
+  truncateDescription,
+} from "@/lib/seo";
 import BookDetailPresentation from "@/components/BookDetailPresentation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
 
 interface BookPageProps {
   params: Promise<{
@@ -17,18 +24,54 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
   const { id } = await params;
   try {
     const book = await getBookById(id);
+    const title = `${book.title} by ${book.author}`;
+    const fullTitle = `${title} | ${SITE_NAME}`;
+    const rawDescription =
+      book.description?.trim() ||
+      `Buy ${book.title} by ${book.author} at ${SITE_NAME} in Jos. Nationwide delivery across Nigeria.`;
+    const description = truncateDescription(rawDescription);
+    const canonical = `/books/${id}`;
+    const tagNames = Array.isArray(book.tags)
+      ? book.tags.map((t) => t.name).filter(Boolean)
+      : [];
+
     return {
-      title: `${book.title} by ${book.author} | Book Corner`,
-      description: book.description || `Buy ${book.title} by ${book.author} at Book Corner.`,
+      title,
+      description,
+      keywords: [book.title, book.author, ...tagNames, SITE_NAME, "buy books Nigeria"],
+      alternates: {
+        canonical,
+      },
       openGraph: {
-        title: `${book.title} | Book Corner`,
-        description: book.description || undefined,
+        type: "book",
+        url: canonical,
+        title: fullTitle,
+        description,
+        authors: book.author ? [book.author] : undefined,
+        tags: tagNames.length > 0 ? tagNames : undefined,
+        images: book.image_url
+          ? [
+              {
+                url: book.image_url,
+                alt: `${book.title} by ${book.author}`,
+              },
+            ]
+          : undefined,
+      },
+      twitter: {
+        card: book.image_url ? "summary_large_image" : "summary",
+        title: fullTitle,
+        description,
         images: book.image_url ? [book.image_url] : undefined,
       },
     };
   } catch {
     return {
-      title: "Book Details | Book Corner",
+      title: "Book Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 }
@@ -49,6 +92,16 @@ async function BookDetailContent({ params }: BookPageProps) {
 
   return (
     <div className="site-container my-auto">
+      <JsonLd
+        data={[
+          buildBookJsonLd(book),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Catalog", path: "/#catalog" },
+            { name: book.title, path: `/books/${book.id}` },
+          ]),
+        ]}
+      />
       <nav aria-label="Breadcrumb" className="mb-8">
         <ol className="flex items-center gap-2 text-xs text-zinc-500">
           <li>

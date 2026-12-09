@@ -103,6 +103,8 @@ export default function AdminOrdersManager({
   };
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
+  const selectedStatusLabel =
+    ORDER_STATUSES.find((s) => s.value === statusFilter)?.label ?? statusFilter;
 
   return (
     <div className="space-y-6">
@@ -158,7 +160,7 @@ export default function AdminOrdersManager({
           <p className="font-serif text-xl text-ink">No orders found</p>
           <p className="mt-1 text-xs text-ink-muted">
             {statusFilter
-              ? `No orders with status "${statusFilter}".`
+              ? `No orders with status "${selectedStatusLabel}".`
               : "Customer orders will appear here once placed."}
           </p>
         </div>

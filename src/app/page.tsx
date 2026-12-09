@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Hero from "@/components/Hero";
@@ -8,7 +9,15 @@ import GenreFilter from "@/components/GenreFilter";
 import CatalogSearch from "@/components/CatalogSearch";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import JsonLd from "@/components/JsonLd";
 import { getTags } from "@/lib/api";
+import {
+  buildBookStoreJsonLd,
+  buildWebSiteJsonLd,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+} from "@/lib/seo";
 
 interface HomeProps {
   searchParams: Promise<{
@@ -16,6 +25,68 @@ interface HomeProps {
     genre?: string;
     page?: string;
   }>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: HomeProps): Promise<Metadata> {
+  const resolved = await searchParams;
+  const query = resolved?.query?.trim();
+  const genre = resolved?.genre?.trim();
+  const parsedPage = Number.parseInt(resolved?.page ?? "1", 10);
+  const page = Number.isFinite(parsedPage) && parsedPage > 1 ? parsedPage : 1;
+
+  if (query) {
+    return {
+      title: `Search: ${query}`,
+      description: `Search results for "${query}" at ${SITE_NAME} in Jos.`,
+      robots: {
+        index: false,
+        follow: true,
+      },
+    };
+  }
+
+  const params = new URLSearchParams();
+  if (genre) params.set("genre", genre);
+  if (page > 1) params.set("page", page.toString());
+  const qs = params.toString();
+  const canonical = qs ? `/?${qs}` : "/";
+
+  if (genre) {
+    const title = page > 1 ? `${genre} Books (Page ${page})` : `${genre} Books`;
+    const description = `Browse ${genre} books available at ${SITE_NAME} in Jos, with nationwide delivery across Nigeria.`;
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: {
+        title: `${title} | ${SITE_NAME}`,
+        description,
+        url: canonical,
+      },
+      twitter: {
+        title: `${title} | ${SITE_NAME}`,
+        description,
+      },
+    };
+  }
+
+  const title = page > 1 ? `Book Catalog (Page ${page})` : SITE_TITLE;
+  return {
+    ...(page > 1 ? { title } : { title: { absolute: SITE_TITLE } }),
+    description: SITE_DESCRIPTION,
+    alternates: { canonical },
+    openGraph: {
+      title: page > 1 ? `${title} | ${SITE_NAME}` : SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      url: canonical,
+    },
+    twitter: {
+      title: page > 1 ? `${title} | ${SITE_NAME}` : SITE_TITLE,
+      description: SITE_DESCRIPTION,
+    },
+  };
 }
 
 async function GenreFilterSection() {
@@ -29,6 +100,7 @@ async function GenreFilterSection() {
 export default function Home({ searchParams }: HomeProps) {
   return (
     <div className="flex min-h-screen flex-col bg-bookshop-pattern text-ink">
+      <JsonLd data={[buildBookStoreJsonLd(), buildWebSiteJsonLd()]} />
       <Navbar />
 
       <Hero />
