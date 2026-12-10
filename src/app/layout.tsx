@@ -29,7 +29,10 @@ export const metadata: Metadata = {
     "non-fiction",
     "nationwide book delivery Nigeria",
   ],
-  authors: [{ name: SITE_NAME }],
+  authors: [
+    { name: SITE_NAME },
+    { name: "Wisdom Mighty Ochei", url: "https://devbymighty.com" },
+  ],
   creator: SITE_NAME,
   publisher: SITE_NAME,
   openGraph: {
@@ -61,6 +64,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
+      <head>
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+      </head>
       <body className="min-h-full flex flex-col bg-bookshop-pattern text-foreground">
         <CartProvider>
           <ShortlistProvider>

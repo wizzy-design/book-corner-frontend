@@ -21,10 +21,15 @@ export default function Footer() {
             </Link>
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
-              <span className="inline-flex items-center gap-1.5">
+              <a
+                href={APP_CONSTANTS.locationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 underline-offset-4 transition hover:text-ink hover:underline"
+              >
                 <MapPin className="h-3.5 w-3.5 text-brand-pink-dark" aria-hidden="true" />
                 {APP_CONSTANTS.location}
-              </span>
+              </a>
               <span className="inline-flex items-center gap-1.5">
                 <Truck className="h-3.5 w-3.5 text-brand-pink-dark" aria-hidden="true" />
                 Nationwide delivery
@@ -79,8 +84,19 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-border-subtle/70 py-4">
-        <div className="site-container flex items-center justify-between text-xs text-ink-muted">
+        <div className="site-container flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
           <p>© 2026 bookcorner. All rights reserved.</p>
+          <p>
+            Built by{" "}
+            <a
+              href="https://devbymighty.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink-secondary underline-offset-4 transition hover:text-ink hover:underline"
+            >
+              Wisdom Mighty Ochei
+            </a>
+          </p>
         </div>
       </div>
     </footer>

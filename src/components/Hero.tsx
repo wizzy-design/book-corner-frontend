@@ -1,5 +1,11 @@
 import Link from "next/link";
 import { MapPin, Sparkles, Truck } from "lucide-react";
+import { APP_CONSTANTS } from "@/constants";
+
+const HERO_VIDEO_SRC =
+  "https://res.cloudinary.com/dvjslohdt/video/upload/f_auto,q_auto:good,w_900,c_limit/v1796400737/Book_corner_hero_slowed_o91zmd.mp4";
+const HERO_VIDEO_POSTER =
+  "https://res.cloudinary.com/dvjslohdt/video/upload/so_0,f_auto,q_auto,w_900,c_limit/v1796400737/Book_corner_hero_slowed_o91zmd.jpg";
 
 export default function Hero() {
   return (
@@ -49,12 +55,19 @@ export default function Hero() {
                 />
                 Nationwide delivery
               </li>
-              <li className="inline-flex items-center gap-2">
-                <MapPin
-                  className="h-4 w-4 text-brand-pink-dark"
-                  aria-hidden="true"
-                />
-                Rock Haven, Jos
+              <li>
+                <a
+                  href={APP_CONSTANTS.locationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 underline-offset-4 transition hover:text-ink hover:underline"
+                >
+                  <MapPin
+                    className="h-4 w-4 text-brand-pink-dark"
+                    aria-hidden="true"
+                  />
+                  Rock Haven, Jos
+                </a>
               </li>
             </ul>
           </div>
@@ -88,18 +101,16 @@ export default function Hero() {
                 {/* Cover */}
                 <div className="relative aspect-[5/4] w-full overflow-hidden rounded-l-[5px] rounded-r-xl bg-ink/10 shadow-[0_30px_60px_-24px_rgba(28,25,23,0.45),0_12px_24px_-12px_rgba(201,59,96,0.25)]">
                   <video
+                    src={HERO_VIDEO_SRC}
+                    poster={HERO_VIDEO_POSTER}
                     autoPlay
                     loop
                     muted
                     playsInline
+                    preload="auto"
                     aria-hidden="true"
                     className="h-full w-full object-cover"
-                  >
-                    <source
-                      src="https://res.cloudinary.com/dvjslohdt/video/upload/v1796400737/Book_corner_hero_slowed_o91zmd.mp4"
-                      type="video/mp4"
-                    />
-                  </video>
+                  />
 
                   {/* Spine hinge */}
                   <div

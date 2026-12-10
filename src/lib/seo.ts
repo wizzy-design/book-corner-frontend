@@ -56,6 +56,7 @@ export function buildBookStoreJsonLd() {
       name: "Nigeria",
     },
     sameAs: [APP_CONSTANTS.tiktok],
+    hasMap: APP_CONSTANTS.locationUrl,
     currenciesAccepted: "NGN",
     paymentAccepted: "Cash, Bank Transfer, Card, Paystack",
   };
@@ -72,6 +73,11 @@ export function buildWebSiteJsonLd() {
     description: SITE_DESCRIPTION,
     publisher: {
       "@id": `${siteUrl}/#bookstore`,
+    },
+    creator: {
+      "@type": "Person",
+      name: "Wisdom Mighty Ochei",
+      url: "https://devbymighty.com",
     },
     potentialAction: {
       "@type": "SearchAction",
