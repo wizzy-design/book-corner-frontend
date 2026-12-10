@@ -275,9 +275,11 @@ function QuizWizardInner({ questions }: QuizWizardProps) {
           </span>
 
           <h1 className="mt-4 font-display! text-3xl font-medium leading-[1.08] tracking-[-0.025em] text-ink [font-variation-settings:'opsz'_144] sm:text-4xl lg:text-[2.65rem]">
-            Find your next{" "}
-            <em className="font-normal italic text-brand-pink-dark">great</em>{" "}
-            read.
+            See which books{" "}
+            <em className="font-normal italic text-brand-pink-dark">
+              match your
+            </em>{" "}
+            vibe.
           </h1>
 
           <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-secondary sm:text-base">

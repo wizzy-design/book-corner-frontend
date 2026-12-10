@@ -15,11 +15,11 @@ export default function Hero() {
           {/* Copy & Actions */}
           <div className="lg:col-span-7">
             <h1 className="font-display! text-[2.6rem] font-medium leading-[1.04] tracking-[-0.025em] text-ink [font-variation-settings:'opsz'_144] sm:text-6xl lg:text-[4.25rem]">
-              Find your next{" "}
+              Beat{" "}
               <em className="font-normal italic text-brand-pink-dark">
-                favourite
+                brain rot
               </em>{" "}
-              book.
+              with a book today.
             </h1>
 
             <p className="mt-5 max-w-md text-base leading-relaxed text-ink-secondary sm:text-lg">
@@ -32,7 +32,7 @@ export default function Hero() {
                 href="#catalog"
                 className="inline-flex h-10 items-center justify-center rounded-full bg-ink px-5 text-[13px] font-semibold text-background shadow-xs transition hover:bg-ink/90 active:scale-[0.97]"
               >
-                Shop books
+                Pick your next read
               </a>
 
               <Link
