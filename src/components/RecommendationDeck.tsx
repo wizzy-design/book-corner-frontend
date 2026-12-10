@@ -394,16 +394,35 @@ export default function RecommendationDeck({
               </article>
             );
           })}
+
+        {/* Mobile Side-of-Card Tinder Controls */}
+        <button
+          type="button"
+          onClick={() => advanceCard("left", false)}
+          aria-label="Skip book"
+          className="sm:hidden absolute -left-3 top-[30%] z-40 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-border-subtle bg-surface-card/95 text-ink-secondary shadow-md backdrop-blur-xs transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 active:scale-95"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => advanceCard("right", true)}
+          aria-label="Save book to shortlist"
+          className="sm:hidden absolute -right-3 top-[30%] z-40 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-brand-pink/95 text-brand-pink-dark ring-1 ring-inset ring-brand-pink-dark/25 shadow-md backdrop-blur-xs transition hover:bg-brand-pink-hover active:scale-95"
+        >
+          <Heart className="h-5 w-5 fill-current" aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Swipe Action Controls */}
-      <div className="mt-10 flex items-center justify-center gap-4">
+      {/* Swipe Action Controls (Desktop) */}
+      <div className="mt-10 hidden sm:flex items-center justify-center gap-4">
         <button
           type="button"
           onClick={handlePrevious}
           disabled={currentIndex === 0}
           aria-label="Previous match"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface-card text-ink-secondary shadow-xs transition hover:bg-surface-muted disabled:opacity-35"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface-card text-ink-secondary shadow-xs transition hover:bg-surface-muted disabled:opacity-35"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -432,13 +451,13 @@ export default function RecommendationDeck({
           type="button"
           onClick={() => advanceCard("left", false)}
           aria-label="Next match"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface-card text-ink-secondary shadow-xs transition hover:bg-surface-muted"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface-card text-ink-secondary shadow-xs transition hover:bg-surface-muted"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
 
-      <p className="mt-3 text-center text-[11px] text-ink-muted">
+      <p className="mt-5 sm:mt-3 text-center text-[11px] text-ink-muted">
         Tip: Drag cards left to skip or right to save to your shortlist.
       </p>
     </div>

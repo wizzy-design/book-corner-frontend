@@ -29,13 +29,17 @@ export interface Order {
   items: OrderItem[];
   authorization_url?: string;
   payment_url?: string;
+  checkout_url?: string;
+  payment_reference?: string;
   reference?: string;
 }
 
 export interface SingleOrderApiResponse {
-  data: Order;
+  data?: Order;
+  order?: Order;
   authorization_url?: string;
   payment_url?: string;
+  checkout_url?: string;
 }
 
 export interface OrdersApiResponse {

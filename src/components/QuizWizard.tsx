@@ -413,14 +413,14 @@ function QuizWizardInner({ questions }: QuizWizardProps) {
             </div>
           )}
 
-          <div className="mt-8 flex items-center justify-between border-t border-zinc-100 pt-5">
+          <div className="mt-8 flex items-center justify-between gap-3 border-t border-zinc-100 pt-5">
             <button
               type="button"
               onClick={handlePrevious}
               disabled={currentIndex === 0 || isSubmitting}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-50 disabled:opacity-40"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3.5 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-50 disabled:opacity-40 sm:px-4"
             >
-              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Previous</span>
             </button>
 
@@ -429,20 +429,21 @@ function QuizWizardInner({ questions }: QuizWizardProps) {
                 type="button"
                 onClick={handleSubmit}
                 disabled={!currentAnswer || isSubmitting}
-                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-6 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-40 active:scale-95"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-zinc-900 px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-40 active:scale-95 sm:px-6"
               >
                 {isSubmitting ? (
                   <>
                     <Loader2
-                      className="h-3.5 w-3.5 animate-spin"
+                      className="h-3.5 w-3.5 shrink-0 animate-spin"
                       aria-hidden="true"
                     />
-                    <span>Finding Your Books...</span>
+                    <span>Finding Books...</span>
                   </>
                 ) : (
                   <>
-                    <span>Get Recommendations</span>
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="sm:hidden">See Matches</span>
+                    <span className="hidden sm:inline">Get Recommendations</span>
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </>
                 )}
               </button>
@@ -451,10 +452,10 @@ function QuizWizardInner({ questions }: QuizWizardProps) {
                 type="button"
                 onClick={handleNext}
                 disabled={!currentAnswer}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-40"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-zinc-900 px-5 text-xs font-semibold text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-40"
               >
                 <span>Next</span>
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </button>
             )}
           </div>

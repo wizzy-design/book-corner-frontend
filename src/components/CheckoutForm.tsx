@@ -34,6 +34,7 @@ export default function CheckoutForm() {
     useState<PaymentMethod>("pay_on_delivery");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [redirectTarget, setRedirectTarget] = useState<"paystack" | "receipt" | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!isHydrated) {
@@ -44,6 +45,25 @@ export default function CheckoutForm() {
           <div className="lg:col-span-7 h-96 rounded-3xl bg-surface-muted" />
           <div className="lg:col-span-5 h-72 rounded-3xl bg-surface-muted" />
         </div>
+      </div>
+    );
+  }
+
+  if (redirectTarget) {
+    return (
+      <div className="mx-auto max-w-lg rounded-3xl border border-border-subtle bg-surface-card p-10 text-center shadow-xs">
+        <Loader2
+          className="mx-auto h-8 w-8 animate-spin text-brand-pink-dark"
+          aria-hidden="true"
+        />
+        <h1 className="mt-4 font-serif text-2xl text-ink">
+          {redirectTarget === "paystack"
+            ? "Redirecting to Paystack..."
+            : "Opening your order receipt..."}
+        </h1>
+        <p className="mt-2 text-sm text-ink-muted">
+          Please wait while we take you to complete your order.
+        </p>
       </div>
     );
   }
@@ -87,10 +107,15 @@ export default function CheckoutForm() {
         })),
       });
 
+      const redirectUrl =
+        order.checkout_url || order.authorization_url || order.payment_url;
+
+      setRedirectTarget(
+        paymentMethod === "paystack" && redirectUrl ? "paystack" : "receipt"
+      );
       saveOrderReceipt(order);
       clearCart();
 
-      const redirectUrl = order.authorization_url || order.payment_url;
       if (paymentMethod === "paystack" && redirectUrl) {
         window.location.href = redirectUrl;
         return;

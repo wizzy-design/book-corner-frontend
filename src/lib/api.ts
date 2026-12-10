@@ -19,7 +19,11 @@ import type {
   SingleOrderApiResponse,
   CreateOrderPayload,
 } from "@/models/order";
-import type { HealthApiResponse, AdminLoginResponse, ApiErrorResponse } from "@/models/api";
+import type {
+  HealthApiResponse,
+  AdminLoginResponse,
+  ApiErrorResponse,
+} from "@/models/api";
 
 const rawBaseUrl =
   process.env.NEXT_PUBLIC_API_URL || "https://book-corner-api.onrender.com";
@@ -29,7 +33,11 @@ export class ApiError extends Error {
   code: string;
   status: number;
 
-  constructor(message: string, code: string = "internal_error", status: number = 500) {
+  constructor(
+    message: string,
+    code: string = "internal_error",
+    status: number = 500,
+  ) {
     super(message);
     this.name = "ApiError";
     this.code = code;
@@ -40,9 +48,13 @@ export class ApiError extends Error {
 async function request<T>(
   path: string,
   options: RequestInit = {},
-  token?: string | null
+  token?: string | null,
 ): Promise<T> {
-  const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const url =
+    typeof window !== "undefined"
+      ? `/api/backend${normalizedPath}`
+      : `${API_BASE_URL}${normalizedPath}`;
   const headers: Record<string, string> = {
     ...(options.body ? { "Content-Type": "application/json" } : {}),
     ...(options.headers as Record<string, string>),
@@ -102,7 +114,9 @@ export interface GetBooksParams {
   limit?: number;
 }
 
-export async function getBooks(params: GetBooksParams = {}): Promise<BooksApiResponse> {
+export async function getBooks(
+  params: GetBooksParams = {},
+): Promise<BooksApiResponse> {
   const searchParams = new URLSearchParams();
   if (params.query) searchParams.set("query", params.query);
   if (params.genre) searchParams.set("genre", params.genre);
@@ -139,7 +153,7 @@ export async function getQuizQuestions(): Promise<QuizQuestionsApiResponse> {
 }
 
 export async function submitQuizRecommendation(
-  payload: QuizRecommendPayload
+  payload: QuizRecommendPayload,
 ): Promise<QuizRecommendationItem[]> {
   const response = await request<QuizRecommendApiResponse>("/quiz/recommend", {
     method: "POST",
@@ -161,30 +175,58 @@ export async function submitQuizRecommendation(
     .filter((item): item is QuizRecommendationItem => item !== null);
 }
 
+function unwrapOrder(response: SingleOrderApiResponse | Order): Order {
+  if ("data" in response && response.data) {
+    return response.data;
+  }
+  if ("order" in response && response.order) {
+    return response.order;
+  }
+  if ("id" in response && typeof response.id === "number") {
+    return response as Order;
+  }
+  throw new ApiError(
+    "Invalid order response from server.",
+    "invalid_response",
+    500,
+  );
+}
+
 export async function placeOrder(payload: CreateOrderPayload): Promise<Order> {
   const response = await request<SingleOrderApiResponse>("/orders", {
     method: "POST",
     body: JSON.stringify(payload),
     cache: "no-store",
   });
-  const authorizationUrl = response.data.authorization_url ?? response.authorization_url;
-  const paymentUrl = response.data.payment_url ?? response.payment_url;
+  const baseOrder = unwrapOrder(response);
+  const checkoutUrl =
+    baseOrder.checkout_url ??
+    response.checkout_url ??
+    baseOrder.authorization_url ??
+    response.authorization_url ??
+    baseOrder.payment_url ??
+    response.payment_url;
+
   return {
-    ...response.data,
-    ...(authorizationUrl ? { authorization_url: authorizationUrl } : {}),
-    ...(paymentUrl ? { payment_url: paymentUrl } : {}),
+    ...baseOrder,
+    ...(checkoutUrl
+      ? { checkout_url: checkoutUrl, authorization_url: checkoutUrl }
+      : {}),
   };
 }
 
 export async function verifyOrderPayment(
   id: number | string,
-  reference?: string
+  reference?: string,
 ): Promise<Order> {
   const qs = reference ? `?reference=${encodeURIComponent(reference)}` : "";
-  const response = await request<SingleOrderApiResponse>(`/orders/${id}/verify${qs}`, {
-    cache: "no-store",
-  });
-  return response.data;
+  const response = await request<SingleOrderApiResponse | Order>(
+    `/orders/${id}/verify${qs}`,
+    {
+      cache: "no-store",
+    },
+  );
+  return unwrapOrder(response);
 }
 
 // ==========================================
@@ -193,7 +235,7 @@ export async function verifyOrderPayment(
 
 export async function adminLogin(
   email: string,
-  password: string
+  password: string,
 ): Promise<AdminLoginResponse> {
   return request<AdminLoginResponse>("/admin/login", {
     method: "POST",
@@ -204,29 +246,29 @@ export async function adminLogin(
 export async function adminGetBooks(
   page: number = 1,
   limit: number = 12,
-  token: string
+  token: string,
 ): Promise<BooksApiResponse> {
   return request<BooksApiResponse>(
     `/admin/books?page=${page}&limit=${limit}`,
     { cache: "no-store" },
-    token
+    token,
   );
 }
 
 export async function adminLookupBook(
   q: string,
-  token: string
+  token: string,
 ): Promise<BookLookupApiResponse> {
   return request<BookLookupApiResponse>(
     `/admin/books/lookup?q=${encodeURIComponent(q)}`,
     { cache: "no-store" },
-    token
+    token,
   );
 }
 
 export async function adminCreateBook(
   payload: CreateBookPayload,
-  token: string
+  token: string,
 ): Promise<SingleBookApiResponse> {
   return request<SingleBookApiResponse>(
     "/admin/books",
@@ -234,14 +276,14 @@ export async function adminCreateBook(
       method: "POST",
       body: JSON.stringify(payload),
     },
-    token
+    token,
   );
 }
 
 export async function adminUpdateBook(
   id: number,
   payload: CreateBookPayload,
-  token: string
+  token: string,
 ): Promise<SingleBookApiResponse> {
   return request<SingleBookApiResponse>(
     `/admin/books/${id}`,
@@ -249,14 +291,14 @@ export async function adminUpdateBook(
       method: "PUT",
       body: JSON.stringify(payload),
     },
-    token
+    token,
   );
 }
 
 export async function adminToggleBookStatus(
   id: number,
   status: "published" | "draft",
-  token: string
+  token: string,
 ): Promise<{ message?: string }> {
   return request<{ message?: string }>(
     `/admin/books/${id}/status`,
@@ -264,26 +306,26 @@ export async function adminToggleBookStatus(
       method: "PATCH",
       body: JSON.stringify({ status }),
     },
-    token
+    token,
   );
 }
 
 export async function adminDeleteBook(
   id: number,
-  token: string
+  token: string,
 ): Promise<{ message: string }> {
   return request<{ message: string }>(
     `/admin/books/${id}`,
     {
       method: "DELETE",
     },
-    token
+    token,
   );
 }
 
 export async function adminCreateTag(
   name: string,
-  token: string
+  token: string,
 ): Promise<{ data: Tag }> {
   return request<{ data: Tag }>(
     "/admin/tags",
@@ -291,14 +333,14 @@ export async function adminCreateTag(
       method: "POST",
       body: JSON.stringify({ name }),
     },
-    token
+    token,
   );
 }
 
 export async function adminReplaceBookTags(
   bookId: number,
   tagIds: number[],
-  token: string
+  token: string,
 ): Promise<{ message?: string }> {
   return request<{ message?: string }>(
     `/admin/books/${bookId}/tags`,
@@ -306,7 +348,7 @@ export async function adminReplaceBookTags(
       method: "PUT",
       body: JSON.stringify({ tag_ids: tagIds }),
     },
-    token
+    token,
   );
 }
 
@@ -318,7 +360,7 @@ export interface AdminGetOrdersParams {
 
 export async function adminGetOrders(
   params: AdminGetOrdersParams = {},
-  token: string
+  token: string,
 ): Promise<OrdersApiResponse> {
   const searchParams = new URLSearchParams();
   if (params.page) searchParams.set("page", params.page.toString());
@@ -332,28 +374,28 @@ export async function adminGetOrders(
 
 export async function adminGetOrderById(
   id: number | string,
-  token: string
+  token: string,
 ): Promise<Order> {
-  const response = await request<SingleOrderApiResponse>(
+  const response = await request<SingleOrderApiResponse | Order>(
     `/admin/orders/${id}`,
     { cache: "no-store" },
-    token
+    token,
   );
-  return response.data;
+  return unwrapOrder(response);
 }
 
 export async function adminUpdateOrderStatus(
   id: number | string,
   status: OrderStatus,
-  token: string
+  token: string,
 ): Promise<Order> {
-  const response = await request<SingleOrderApiResponse>(
+  const response = await request<SingleOrderApiResponse | Order>(
     `/admin/orders/${id}/status`,
     {
       method: "PATCH",
       body: JSON.stringify({ status }),
     },
-    token
+    token,
   );
-  return response.data;
+  return unwrapOrder(response);
 }
