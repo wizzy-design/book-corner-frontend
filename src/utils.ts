@@ -28,3 +28,13 @@ export function getStockStatus(stock?: number | null): StockStatus {
         : `In Stock (${safeStock} available)`,
   };
 }
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function isValidEmail(email: string): boolean {
+  return EMAIL_REGEX.test(email.trim());
+}
+
+export function isValidPhone(phone: string): boolean {
+  return /^\d{7,15}$/.test(phone.trim());
+}

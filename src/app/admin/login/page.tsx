@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Loader2, Lock } from "lucide-react";
 import { ApiError, adminLogin } from "@/lib/api";
 import { getAdminToken, setAdminToken } from "@/lib/adminAuth";
+import { isValidEmail } from "@/utils";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -23,6 +24,14 @@ export default function AdminLoginPage() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
+    if (!isValidEmail(email)) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+    if (!password) {
+      setErrorMessage("Please enter your password.");
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -80,7 +89,7 @@ export default function AdminLoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label
                 htmlFor="admin-email"

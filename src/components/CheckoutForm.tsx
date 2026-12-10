@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -8,6 +8,7 @@ import {
   CreditCard,
   Loader2,
   Lock,
+  MapPin,
   ShoppingBag,
   Trash2,
   Truck,
@@ -15,10 +16,36 @@ import {
 import { useCart } from "@/context/CartContext";
 import { ApiError, placeOrder } from "@/lib/api";
 import { saveOrderReceipt } from "@/lib/orderStorage";
-import { formatPrice } from "@/utils";
+import { formatPrice, isValidEmail, isValidPhone } from "@/utils";
 import BookCoverImage from "./BookCoverImage";
 
 type PaymentMethod = "pay_on_delivery" | "paystack";
+
+interface PhotonFeature {
+  properties?: {
+    name?: string;
+    housenumber?: string;
+    street?: string;
+    district?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+  };
+}
+
+function formatPhotonAddress(props?: PhotonFeature["properties"]): string {
+  if (!props) return "";
+  const streetLine = [props.housenumber, props.street].filter(Boolean).join(" ");
+  const parts = [
+    props.name && props.name !== props.street ? props.name : "",
+    streetLine,
+    props.district,
+    props.city,
+    props.state,
+    props.country,
+  ].filter(Boolean);
+  return Array.from(new Set(parts)).join(", ");
+}
 
 export default function CheckoutForm() {
   const router = useRouter();
@@ -36,6 +63,98 @@ export default function CheckoutForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [redirectTarget, setRedirectTarget] = useState<"paystack" | "receipt" | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<"customerName" | "email" | "phone" | "address", string>>
+  >({});
+  const [addressSuggestions, setAddressSuggestions] = useState<string[]>([]);
+  const [isSearchingAddress, setIsSearchingAddress] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const skipAutocompleteRef = useRef(false);
+  const addressContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        addressContainerRef.current &&
+        !addressContainerRef.current.contains(e.target as Node)
+      ) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (skipAutocompleteRef.current) {
+      skipAutocompleteRef.current = false;
+      return;
+    }
+
+    const query = address.trim();
+    if (query.length < 3) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setIsSearchingAddress(true);
+      try {
+        const res = await fetch(
+          `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { features?: PhotonFeature[] };
+        const suggestions = Array.from(
+          new Set(
+            (data.features ?? [])
+              .map((f) => formatPhotonAddress(f.properties))
+              .filter(Boolean)
+          )
+        );
+        setAddressSuggestions(suggestions);
+        setShowSuggestions(suggestions.length > 0);
+      } catch {
+        // Ignore abort or network errors; manual address entry still works
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsSearchingAddress(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [address]);
+
+  const clearFieldError = (field: keyof typeof fieldErrors) => {
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  };
+
+  const validateForm = () => {
+    const errors: typeof fieldErrors = {};
+    if (!customerName.trim()) {
+      errors.customerName = "Please enter your full name.";
+    }
+    if (!email.trim()) {
+      errors.email = "Email address is required.";
+    } else if (!isValidEmail(email)) {
+      errors.email = "Enter a valid email address.";
+    }
+    if (!phone.trim()) {
+      errors.phone = "Phone number is required.";
+    } else if (!isValidPhone(phone)) {
+      errors.phone = "Enter a valid phone number (7–15 digits).";
+    }
+    if (!address.trim()) {
+      errors.address = "Delivery address is required.";
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   if (!isHydrated) {
     return (
@@ -91,6 +210,7 @@ export default function CheckoutForm() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMessage(null);
+    if (!validateForm()) return;
     setIsSubmitting(true);
 
     try {
@@ -175,6 +295,7 @@ export default function CheckoutForm() {
         <form
           id="checkout-form"
           onSubmit={handleSubmit}
+          noValidate
           className="lg:col-span-7 space-y-6 rounded-3xl border border-border-subtle bg-surface-card p-6 sm:p-8 shadow-xs"
         >
           <div>
@@ -197,11 +318,22 @@ export default function CheckoutForm() {
                 name="customer_name"
                 type="text"
                 required
+                aria-invalid={Boolean(fieldErrors.customerName)}
                 value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
+                onChange={(e) => {
+                  setCustomerName(e.target.value);
+                  clearFieldError("customerName");
+                }}
                 placeholder="Adaeze Okafor"
-                className="w-full rounded-xl border border-border-subtle bg-background px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-pink-dark focus:outline-none"
+                className={`w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                  fieldErrors.customerName
+                    ? "border-rose-400 focus:border-rose-500"
+                    : "border-border-subtle focus:border-brand-pink-dark"
+                }`}
               />
+              {fieldErrors.customerName && (
+                <p className="mt-1 text-xs text-rose-600">{fieldErrors.customerName}</p>
+              )}
             </div>
 
             <div>
@@ -215,12 +347,24 @@ export default function CheckoutForm() {
                 id="email"
                 name="email"
                 type="email"
+                inputMode="email"
                 required
+                aria-invalid={Boolean(fieldErrors.email)}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError("email");
+                }}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-border-subtle bg-background px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-pink-dark focus:outline-none"
+                className={`w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                  fieldErrors.email
+                    ? "border-rose-400 focus:border-rose-500"
+                    : "border-border-subtle focus:border-brand-pink-dark"
+                }`}
               />
+              {fieldErrors.email && (
+                <p className="mt-1 text-xs text-rose-600">{fieldErrors.email}</p>
+              )}
             </div>
 
             <div>
@@ -234,31 +378,99 @@ export default function CheckoutForm() {
                 id="phone"
                 name="phone"
                 type="tel"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 required
+                aria-invalid={Boolean(fieldErrors.phone)}
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+234 800 000 0000"
-                className="w-full rounded-xl border border-border-subtle bg-background px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-pink-dark focus:outline-none"
+                onChange={(e) => {
+                  setPhone(e.target.value.replace(/\D/g, ""));
+                  clearFieldError("phone");
+                }}
+                placeholder="08000000000"
+                className={`w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                  fieldErrors.phone
+                    ? "border-rose-400 focus:border-rose-500"
+                    : "border-border-subtle focus:border-brand-pink-dark"
+                }`}
               />
+              {fieldErrors.phone && (
+                <p className="mt-1 text-xs text-rose-600">{fieldErrors.phone}</p>
+              )}
             </div>
 
-            <div className="sm:col-span-2">
+            <div ref={addressContainerRef} className="relative sm:col-span-2">
               <label
                 htmlFor="address"
-                className="block text-xs font-semibold text-ink-secondary mb-1.5"
+                className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary mb-1.5"
               >
-                Delivery Address *
+                <span>Delivery Address *</span>
+                {isSearchingAddress && (
+                  <Loader2 className="h-3 w-3 animate-spin text-ink-subtle" aria-hidden="true" />
+                )}
               </label>
               <textarea
                 id="address"
                 name="address"
                 rows={3}
                 required
+                autoComplete="street-address"
+                aria-invalid={Boolean(fieldErrors.address)}
                 value={address}
-                onChange={(e) => setAddress(e.target.value)}
+                onChange={(e) => {
+                  const nextValue = e.target.value;
+                  setAddress(nextValue);
+                  clearFieldError("address");
+                  if (nextValue.trim().length < 3) {
+                    setAddressSuggestions([]);
+                    setShowSuggestions(false);
+                    setIsSearchingAddress(false);
+                  }
+                }}
+                onFocus={() => {
+                  if (addressSuggestions.length > 0) setShowSuggestions(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setShowSuggestions(false);
+                }}
                 placeholder="Street address, area, city, and state"
-                className="w-full rounded-xl border border-border-subtle bg-background px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-pink-dark focus:outline-none"
+                className={`w-full rounded-xl border bg-background px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none ${
+                  fieldErrors.address
+                    ? "border-rose-400 focus:border-rose-500"
+                    : "border-border-subtle focus:border-brand-pink-dark"
+                }`}
               />
+              {showSuggestions && addressSuggestions.length > 0 && (
+                <ul
+                  role="listbox"
+                  aria-label="Address suggestions"
+                  className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-border-subtle bg-surface-card py-1 shadow-md"
+                >
+                  {addressSuggestions.map((suggestion) => (
+                    <li key={suggestion} role="option" aria-selected={address === suggestion}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          skipAutocompleteRef.current = true;
+                          setAddress(suggestion);
+                          clearFieldError("address");
+                          setShowSuggestions(false);
+                        }}
+                        className="flex w-full items-start gap-2 px-3.5 py-2 text-left text-xs text-ink transition hover:bg-brand-pink/35"
+                      >
+                        <MapPin
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-pink-dark"
+                          aria-hidden="true"
+                        />
+                        <span>{suggestion}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {fieldErrors.address && (
+                <p className="mt-1 text-xs text-rose-600">{fieldErrors.address}</p>
+              )}
             </div>
 
             <div className="sm:col-span-2">
