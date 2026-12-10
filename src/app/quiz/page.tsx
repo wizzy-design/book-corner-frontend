@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import type { QuizQuestion } from "@/models/quiz";
 import { getQuizQuestions } from "@/lib/api";
-import { getSiteUrl, SITE_NAME } from "@/lib/seo";
+import { getSiteUrl, SITE_NAME, SITE_OG_IMAGE } from "@/lib/seo";
 import QuizWizard from "@/components/QuizWizard";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -22,11 +22,18 @@ export const metadata: Metadata = {
     url: "/quiz",
     title: `Book Recommendation Quiz | ${SITE_NAME}`,
     description: quizDescription,
+    images: [
+      {
+        url: SITE_OG_IMAGE,
+        alt: `Book Recommendation Quiz | ${SITE_NAME}`,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `Book Recommendation Quiz | ${SITE_NAME}`,
     description: quizDescription,
+    images: [SITE_OG_IMAGE],
   },
 };
 

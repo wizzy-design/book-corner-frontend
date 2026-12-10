@@ -16,6 +16,7 @@ import {
   buildWebSiteJsonLd,
   SITE_DESCRIPTION,
   SITE_NAME,
+  SITE_OG_IMAGE,
   SITE_TITLE,
 } from "@/lib/seo";
 
@@ -64,10 +65,18 @@ export async function generateMetadata({
         title: `${title} | ${SITE_NAME}`,
         description,
         url: canonical,
+        images: [
+          {
+            url: SITE_OG_IMAGE,
+            alt: `${title} | ${SITE_NAME}`,
+          },
+        ],
       },
       twitter: {
+        card: "summary_large_image",
         title: `${title} | ${SITE_NAME}`,
         description,
+        images: [SITE_OG_IMAGE],
       },
     };
   }
@@ -81,10 +90,18 @@ export async function generateMetadata({
       title: page > 1 ? `${title} | ${SITE_NAME}` : SITE_TITLE,
       description: SITE_DESCRIPTION,
       url: canonical,
+      images: [
+        {
+          url: SITE_OG_IMAGE,
+          alt: page > 1 ? `${title} | ${SITE_NAME}` : SITE_TITLE,
+        },
+      ],
     },
     twitter: {
+      card: "summary_large_image",
       title: page > 1 ? `${title} | ${SITE_NAME}` : SITE_TITLE,
       description: SITE_DESCRIPTION,
+      images: [SITE_OG_IMAGE],
     },
   };
 }

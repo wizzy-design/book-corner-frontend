@@ -7,6 +7,7 @@ import {
   buildBookJsonLd,
   buildBreadcrumbJsonLd,
   SITE_NAME,
+  SITE_OG_IMAGE,
   truncateDescription,
 } from "@/lib/seo";
 import BookDetailPresentation from "@/components/BookDetailPresentation";
@@ -56,13 +57,18 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
                 alt: `${book.title} by ${book.author}`,
               },
             ]
-          : undefined,
+          : [
+              {
+                url: SITE_OG_IMAGE,
+                alt: `${book.title} by ${book.author}`,
+              },
+            ],
       },
       twitter: {
-        card: book.image_url ? "summary_large_image" : "summary",
+        card: "summary_large_image",
         title: fullTitle,
         description,
-        images: book.image_url ? [book.image_url] : undefined,
+        images: [book.image_url || SITE_OG_IMAGE],
       },
     };
   } catch {

@@ -5,6 +5,8 @@ export const SITE_NAME = "Book Corner";
 export const SITE_TITLE = "Book Corner — Independent Bookstore in Jos";
 export const SITE_DESCRIPTION =
   "Thoughtfully chosen fiction, non-fiction, and reading essentials from our shelf in Jos, delivered nationwide across Nigeria.";
+export const SITE_OG_IMAGE =
+  "https://res.cloudinary.com/dvjslohdt/image/upload/v1796910151/screencapture-book-cornerr-vercel-app-2026-12-10-11_59_01_gr3kqa.png";
 
 export function getSiteUrl(): string {
   const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
