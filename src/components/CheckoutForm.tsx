@@ -290,14 +290,14 @@ export default function CheckoutForm() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+      <form
+        id="checkout-form"
+        onSubmit={handleSubmit}
+        noValidate
+        className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start"
+      >
         {/* Left: Customer & Delivery Form */}
-        <form
-          id="checkout-form"
-          onSubmit={handleSubmit}
-          noValidate
-          className="lg:col-span-7 space-y-6 rounded-3xl border border-border-subtle bg-surface-card p-6 sm:p-8 shadow-xs"
-        >
+        <div className="lg:col-span-7 space-y-6 rounded-3xl border border-border-subtle bg-surface-card p-6 sm:p-8 shadow-xs">
           <div>
             <h2 className="font-serif text-xl text-ink">Delivery Details</h2>
             <p className="mt-1 text-xs text-ink-muted">
@@ -492,92 +492,14 @@ export default function CheckoutForm() {
             </div>
           </div>
 
-          {/* Payment Method */}
-          <div className="pt-2">
-            <h2 className="font-serif text-xl text-ink mb-3">Payment Method</h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label
-                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
-                  paymentMethod === "pay_on_delivery"
-                    ? "border-brand-pink-dark bg-brand-pink/35"
-                    : "border-border-subtle bg-background hover:border-ink/30"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment_method"
-                  value="pay_on_delivery"
-                  checked={paymentMethod === "pay_on_delivery"}
-                  onChange={() => setPaymentMethod("pay_on_delivery")}
-                  className="mt-1 accent-brand-pink-dark"
-                />
-                <div>
-                  <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                    <Truck className="h-4 w-4 text-brand-pink-dark" aria-hidden="true" />
-                    <span>Pay on Delivery</span>
-                  </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    Pay with cash or transfer when your books arrive.
-                  </p>
-                </div>
-              </label>
+        </div>
 
-              <label
-                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
-                  paymentMethod === "paystack"
-                    ? "border-brand-pink-dark bg-brand-pink/35"
-                    : "border-border-subtle bg-background hover:border-ink/30"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment_method"
-                  value="paystack"
-                  checked={paymentMethod === "paystack"}
-                  onChange={() => setPaymentMethod("paystack")}
-                  className="mt-1 accent-brand-pink-dark"
-                />
-                <div>
-                  <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-                    <CreditCard className="h-4 w-4 text-brand-pink-dark" aria-hidden="true" />
-                    <span>Pay with Paystack</span>
-                  </div>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    Instant card, bank transfer, or USSD checkout.
-                  </p>
-                </div>
-              </label>
-            </div>
-          </div>
+        {/* Right: Order Summary & Payment Method */}
+        <aside className="lg:col-span-5 space-y-6">
+          <div className="rounded-3xl border border-border-subtle bg-surface-card p-6 sm:p-7 shadow-xs">
+            <h2 className="font-serif text-xl text-ink mb-4">Order Summary</h2>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-pink-dark px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-pink-dark/90 disabled:opacity-60 active:scale-[0.99]"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Placing Order...</span>
-              </>
-            ) : (
-              <>
-                <Lock className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {paymentMethod === "paystack"
-                    ? `Pay ${formatPrice(subtotal)} with Paystack`
-                    : `Place Order (${formatPrice(subtotal)})`}
-                </span>
-              </>
-            )}
-          </button>
-        </form>
-
-        {/* Right: Order Summary */}
-        <aside className="lg:col-span-5 rounded-3xl border border-border-subtle bg-surface-card p-6 sm:p-7 shadow-xs">
-          <h2 className="font-serif text-xl text-ink mb-4">Order Summary</h2>
-
-          <ul className="divide-y divide-border-subtle">
+          <ul className="max-h-72 overflow-y-auto divide-y divide-border-subtle pr-1">
             {items.map((item) => (
               <li key={item.bookId} className="flex gap-3.5 py-3.5 first:pt-0">
                 <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-brand-pink">
@@ -647,8 +569,91 @@ export default function CheckoutForm() {
               </span>
             </div>
           </div>
+          </div>
+
+          {/* Payment Method */}
+          <div className="rounded-3xl border border-border-subtle bg-surface-card p-6 sm:p-7 shadow-xs space-y-5">
+            <div>
+              <h2 className="font-serif text-xl text-ink mb-3">Payment Method</h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
+                    paymentMethod === "pay_on_delivery"
+                      ? "border-brand-pink-dark bg-brand-pink/35"
+                      : "border-border-subtle bg-background hover:border-ink/30"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    value="pay_on_delivery"
+                    checked={paymentMethod === "pay_on_delivery"}
+                    onChange={() => setPaymentMethod("pay_on_delivery")}
+                    className="mt-1 accent-brand-pink-dark"
+                  />
+                  <div>
+                    <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                      <Truck className="h-4 w-4 text-brand-pink-dark" aria-hidden="true" />
+                      <span>Pay on Delivery</span>
+                    </div>
+                    <p className="mt-1 text-xs text-ink-muted">
+                      Pay with cash or transfer when your books arrive.
+                    </p>
+                  </div>
+                </label>
+
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
+                    paymentMethod === "paystack"
+                      ? "border-brand-pink-dark bg-brand-pink/35"
+                      : "border-border-subtle bg-background hover:border-ink/30"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    value="paystack"
+                    checked={paymentMethod === "paystack"}
+                    onChange={() => setPaymentMethod("paystack")}
+                    className="mt-1 accent-brand-pink-dark"
+                  />
+                  <div>
+                    <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                      <CreditCard className="h-4 w-4 text-brand-pink-dark" aria-hidden="true" />
+                      <span>Pay with Paystack</span>
+                    </div>
+                    <p className="mt-1 text-xs text-ink-muted">
+                      Instant card, bank transfer, or USSD checkout.
+                    </p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-pink-dark px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition hover:bg-brand-pink-dark/90 disabled:opacity-60 active:scale-[0.99]"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Placing Order...</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {paymentMethod === "paystack"
+                      ? `Pay ${formatPrice(subtotal)} with Paystack`
+                      : `Place Order (${formatPrice(subtotal)})`}
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
         </aside>
-      </div>
+      </form>
     </div>
   );
 }
